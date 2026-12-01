@@ -1,1 +1,11 @@
-<p>alert works!</p>
+<div class="alert" [class]="'alert alert-' + variant" role="alert">
+  <div class="alert-indicator"></div>
+  <div class="alert-content">
+    @if (title) {
+      <strong class="alert-title">{{ title }}</strong>
+    }
+    <div class="alert-message">
+      <ng-content></ng-content>
+    </div>
+  </div>
+</div>

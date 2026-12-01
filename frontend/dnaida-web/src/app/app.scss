@@ -50,3 +50,12 @@
     grid-template-columns: 1fr;
   }
 }
+
+//alert
+.alert-demo {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 750px;
+  margin-top: 20px;
+}
