@@ -1,1 +1,27 @@
-<p>table works!</p>
+<div class="table-container">
+  <table>
+    <thead>
+      <tr>
+        @for (column of columns; track column.key) {
+          <th>{{ column.label }}</th>
+        }
+      </tr>
+    </thead>
+
+    <tbody>
+      @for (row of rows; track $index) {
+        <tr>
+          @for (column of columns; track column.key) {
+            <td>{{ row[column.key] ?? '-' }}</td>
+          }
+        </tr>
+      } @empty {
+        <tr>
+          <td [attr.colspan]="columns.length || 1" class="empty-message">
+            {{ emptyMessage }}
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

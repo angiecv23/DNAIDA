@@ -54,6 +54,13 @@
     <app-alert variant="info" title="Información">
       Tienes pedidos pendientes de revisión.
     </app-alert>
-
-</div>
+  </div>
+  <!--  -->
+  <!--  -->
+  <h3>Tabla de productos</h3>
+  <app-table
+    [columns]="productColumns"
+    [rows]="productRows"
+    emptyMessage="No se encontraron productos"
+  />
 </main>

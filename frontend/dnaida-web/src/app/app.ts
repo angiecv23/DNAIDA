@@ -3,12 +3,45 @@ import { Button } from './shared/components/button/button';
 import { Badge } from './shared/components/badge/badge';
 import { AppInput } from './shared/components/input/input';
 import { AlertComponent } from './shared/components/alert/alert';
+import { TableComponent, TableColumn } from './shared/components/table/table';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [Button, Badge, AppInput, AlertComponent],
+  imports: [Button, Badge, AppInput, AlertComponent, TableComponent],
   templateUrl: './app.html',
   styleUrl: './app.scss'
 })
-export class App {}
+export class App {
+  productColumns: TableColumn[] = [
+    { key: 'codigo', label: 'Código' },
+    { key: 'producto', label: 'Producto' },
+    { key: 'categoria', label: 'Categoría' },
+    { key: 'precio', label: 'Precio' },
+    { key: 'stock', label: 'Stock' }
+  ];
+
+  productRows: Record<string, string | number>[] = [
+    {
+      codigo: 'PR001',
+      producto: 'Conjunto para bebé',
+      categoria: 'Conjuntos',
+      precio: 'S/ 35.00',
+      stock: 45
+    },
+    {
+      codigo: 'PR002',
+      producto: 'Pijama infantil',
+      categoria: 'Pijamas',
+      precio: 'S/ 28.00',
+      stock: 12
+    },
+    {
+      codigo: 'PR003',
+      producto: 'Body de algodón',
+      categoria: 'Bodies',
+      precio: 'S/ 18.00',
+      stock: 0
+    }
+  ];
+}
