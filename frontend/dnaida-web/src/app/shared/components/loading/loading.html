@@ -1,1 +1,4 @@
-<p>loading works!</p>
+<div class="loading-container" role="status" aria-live="polite">
+  <div class="spinner" [class]="'spinner spinner-' + size"></div>
+  <p>{{ message }}</p>
+</div>

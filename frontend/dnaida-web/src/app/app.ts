@@ -6,7 +6,8 @@ import { AlertComponent } from './shared/components/alert/alert';
 import { TableComponent, TableColumn } from './shared/components/table/table';
 import { SearchInputComponent } from './shared/components/search-input/search-input';
 import { PaginationComponent } from './shared/components/pagination/pagination';
-import { EmptyState } from './shared/components/empty-state/empty-state'; 
+import { EmptyState } from './shared/components/empty-state/empty-state';
+import { Loading } from './shared/components/loading/loading'; 
 
 @Component({
   selector: 'app-root',
@@ -19,7 +20,8 @@ import { EmptyState } from './shared/components/empty-state/empty-state';
     TableComponent,
     SearchInputComponent,
     PaginationComponent,
-    EmptyState
+    EmptyState,
+    Loading
   ],
   templateUrl: './app.html',
   styleUrl: './app.scss'
