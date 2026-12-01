@@ -1,3 +1,4 @@
+//buttons
 .demo-container {
   min-height: 100vh;
   padding: 50px;
@@ -33,4 +34,19 @@
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
+}
+
+//input
+.input-demo {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  max-width: 750px;
+  margin-top: 20px;
+}
+
+@media (max-width: 600px) {
+  .input-demo {
+    grid-template-columns: 1fr;
+  }
 }

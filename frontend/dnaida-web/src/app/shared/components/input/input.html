@@ -1,1 +1,19 @@
-<p>input works!</p>
+<div class="input-group">
+  @if (label) {
+    <label>
+      {{ label }}
+      @if (required) {
+        <span>*</span>
+      }
+    </label>
+  }
+
+  <input
+    [type]="type"
+    [value]="value"
+    [placeholder]="placeholder"
+    [disabled]="disabled"
+    [required]="required"
+    (input)="onInput($event)"
+  >
+</div>
