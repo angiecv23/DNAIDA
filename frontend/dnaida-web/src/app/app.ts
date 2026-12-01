@@ -2,10 +2,10 @@ import { Component } from '@angular/core';
 import { Button } from './shared/components/button/button';
 import { Badge } from './shared/components/badge/badge';
 import { AppInput } from './shared/components/app-input/input';
-import { AlertComponent } from './shared/components/alert/alert';
-import { TableComponent, TableColumn } from './shared/components/table/table';
-import { SearchInputComponent } from './shared/components/search-input/search-input';
-import { PaginationComponent } from './shared/components/pagination/pagination';
+import { Alert} from './shared/components/alert/alert';
+import { Table, TableColumn } from './shared/components/table/table';
+import { SearchInput } from './shared/components/search-input/search-input';
+import { Pagination } from './shared/components/pagination/pagination';
 import { EmptyState } from './shared/components/empty-state/empty-state';
 import { Loading } from './shared/components/loading/loading'; 
 import { ConfirmDialog } from './shared/components/confirm-dialog/confirm-dialog';
@@ -19,10 +19,10 @@ import { Modal } from './shared/components/modal/modal';
     Button,
     Badge,
     AppInput,
-    AlertComponent,
-    TableComponent,
-    SearchInputComponent,
-    PaginationComponent,
+    Alert,
+    Table,
+    SearchInput,
+    Pagination,
     EmptyState,
     Loading,
     ConfirmDialog,

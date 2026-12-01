@@ -7,7 +7,7 @@ import { Component, Input, Output, EventEmitter } from '@angular/core';
   templateUrl: './search-input.html',
   styleUrl: './search-input.scss'
 })
-export class SearchInputComponent {
+export class SearchInput{
   @Input() placeholder = 'Buscar...';
   @Input() value = '';
 

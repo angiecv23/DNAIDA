@@ -7,7 +7,7 @@ import { Component, Input } from '@angular/core';
   templateUrl: './alert.html',
   styleUrl: './alert.scss'
 })
-export class AlertComponent {
+export class Alert {
   @Input() variant: 'success' | 'warning' | 'danger' | 'info' = 'info';
   @Input() title = '';
 }

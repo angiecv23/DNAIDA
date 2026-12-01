@@ -12,7 +12,7 @@ export interface TableColumn {
   templateUrl: './table.html',
   styleUrl: './table.scss'
 })
-export class TableComponent {
+export class Table{
   @Input() columns: TableColumn[] = [];
   @Input() rows: Record<string, string | number>[] = [];
   @Input() emptyMessage = 'No hay registros disponibles';

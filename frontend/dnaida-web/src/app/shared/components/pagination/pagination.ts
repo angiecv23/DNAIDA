@@ -7,7 +7,7 @@ import { Component, Input, Output, EventEmitter } from '@angular/core';
   templateUrl: './pagination.html',
   styleUrl: './pagination.scss'
 })
-export class PaginationComponent {
+export class Pagination {
   @Input() currentPage = 1;
   @Input() totalPages = 1;
 
