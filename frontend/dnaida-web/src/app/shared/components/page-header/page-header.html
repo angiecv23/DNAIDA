@@ -1,1 +1,21 @@
-<p>page-header works!</p>
+<header class="page-header">
+
+  <div class="page-header-content">
+    <div class="page-header-text">
+      <h1>{{ title }}</h1>
+
+      @if (description) {
+        <p>{{ description }}</p>
+      }
+    </div>
+
+    <div class="page-header-actions">
+      <ng-content></ng-content>
+    </div>
+  </div>
+
+  @if (showDivider) {
+    <div class="page-header-divider"></div>
+  }
+
+</header>

@@ -1,9 +1,14 @@
-import { Component } from '@angular/core';
+import { Component, Input } from '@angular/core';
 
 @Component({
   selector: 'app-page-header',
+  standalone: true,
   imports: [],
   templateUrl: './page-header.html',
-  styleUrl: './page-header.scss',
+  styleUrl: './page-header.scss'
 })
-export class PageHeader {}
+export class PageHeader {
+  @Input() title = '';
+  @Input() description = '';
+  @Input() showDivider = true;
+}

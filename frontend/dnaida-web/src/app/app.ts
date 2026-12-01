@@ -9,6 +9,7 @@ import { PaginationComponent } from './shared/components/pagination/pagination';
 import { EmptyState } from './shared/components/empty-state/empty-state';
 import { Loading } from './shared/components/loading/loading'; 
 import { ConfirmDialog } from './shared/components/confirm-dialog/confirm-dialog';
+import { PageHeader } from './shared/components/page-header/page-header';
 
 @Component({
   selector: 'app-root',
@@ -23,7 +24,8 @@ import { ConfirmDialog } from './shared/components/confirm-dialog/confirm-dialog
     PaginationComponent,
     EmptyState,
     Loading,
-    ConfirmDialog 
+    ConfirmDialog,
+    PageHeader
   ],
   templateUrl: './app.html',
   styleUrl: './app.scss'
