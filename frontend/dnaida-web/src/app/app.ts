@@ -8,6 +8,7 @@ import { SearchInputComponent } from './shared/components/search-input/search-in
 import { PaginationComponent } from './shared/components/pagination/pagination';
 import { EmptyState } from './shared/components/empty-state/empty-state';
 import { Loading } from './shared/components/loading/loading'; 
+import { ConfirmDialog } from './shared/components/confirm-dialog/confirm-dialog';
 
 @Component({
   selector: 'app-root',
@@ -21,7 +22,8 @@ import { Loading } from './shared/components/loading/loading';
     SearchInputComponent,
     PaginationComponent,
     EmptyState,
-    Loading
+    Loading,
+    ConfirmDialog 
   ],
   templateUrl: './app.html',
   styleUrl: './app.scss'
@@ -34,7 +36,7 @@ export class App {
     { key: 'precio', label: 'Precio' },
     { key: 'stock', label: 'Stock' }
   ];
-
+  // 
   productRows: Record<string, string | number>[] = [
     {
       codigo: 'PR001',
@@ -58,11 +60,28 @@ export class App {
       stock: 0
     }
   ];
-
+  // 
   currentPage = 1;
   totalPages = 5;
 
   changePage(page: number): void {
     this.currentPage = page;
+  }
+  //  
+  showConfirmDialog = false;
+  dialogResult = '';
+
+  openConfirmDialog(): void {
+    this.showConfirmDialog = true;
+  }
+
+  confirmAction(): void {
+    this.dialogResult = 'Has confirmado la operación.';
+    this.showConfirmDialog = false;
+  }
+
+  cancelAction(): void {
+    this.dialogResult = 'Has cancelado la operación.';
+    this.showConfirmDialog = false;
   }
 }

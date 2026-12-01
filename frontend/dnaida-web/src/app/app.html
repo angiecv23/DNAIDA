@@ -100,4 +100,27 @@
     message="Generando reporte..."
     size="large"
   />
+  <!--  -->
+  <!--  -->
+  <h3>Cuadros de confirmación</h3>
+  <app-button
+    variant="danger"
+    (click)="openConfirmDialog()"
+  >
+    Probar confirmación
+  </app-button>
+
+  @if (dialogResult) {
+    <p>{{ dialogResult }}</p>
+  }
+
+  <app-confirm-dialog
+    [visible]="showConfirmDialog"
+    title="¿Eliminar producto?"
+    message="Esta acción eliminará el producto seleccionado. ¿Deseas continuar?"
+    confirmText="Sí, eliminar"
+    cancelText="No, regresar"
+    (confirmed)="confirmAction()"
+    (cancelled)="cancelAction()"
+  />
 </main>

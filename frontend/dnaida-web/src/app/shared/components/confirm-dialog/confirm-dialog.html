@@ -1,1 +1,37 @@
-<p>confirm-dialog works!</p>
+@if (visible) {
+  <div class="dialog-overlay">
+    <section
+      class="dialog-container"
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="dialog-title"
+      aria-describedby="dialog-message"
+    >
+      <div class="dialog-icon">
+        !
+      </div>
+
+      <h2 id="dialog-title">{{ title }}</h2>
+
+      <p id="dialog-message">{{ message }}</p>
+
+      <div class="dialog-actions">
+        <button
+          type="button"
+          class="dialog-cancel"
+          (click)="cancelled.emit()"
+        >
+          {{ cancelText }}
+        </button>
+
+        <button
+          type="button"
+          class="dialog-confirm"
+          (click)="confirmed.emit()"
+        >
+          {{ confirmText }}
+        </button>
+      </div>
+    </section>
+  </div>
+}
