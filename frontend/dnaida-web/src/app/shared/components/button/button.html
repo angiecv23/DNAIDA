@@ -1,1 +1,8 @@
-<p>button works!</p>
+<button
+  [type]="type"
+  [disabled]="disabled"
+  [class]="'btn btn-' + variant"
+  [class.btn-full]="fullWidth"
+>
+  <ng-content></ng-content>
+</button>

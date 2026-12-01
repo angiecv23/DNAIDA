@@ -1,0 +1,36 @@
+.demo-container {
+  min-height: 100vh;
+  padding: 50px;
+  background: var(--color-background);
+  font-family: 'Inter', sans-serif;
+
+  h1 {
+    color: var(--color-primary);
+    font-size: 36px;
+    margin-bottom: 8px;
+  }
+
+  p {
+    color: var(--color-text-secondary);
+    margin-bottom: 35px;
+  }
+}
+
+.demo-card {
+  max-width: 750px;
+  padding: 30px;
+  background: white;
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+
+  h2 {
+    margin-top: 0;
+    margin-bottom: 25px;
+  }
+}
+
+.button-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}

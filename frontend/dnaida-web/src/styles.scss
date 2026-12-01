@@ -1,1 +1,41 @@
-/* You can add global styles to this file, and also import other style files */
+:root {
+  --color-primary: #d85b91;
+  --color-primary-dark: #bd4378;
+  --color-primary-light: #fce8f0;
+
+  --color-background: #fff8fb;
+  --color-surface: #ffffff;
+  --color-text: #35313a;
+  --color-text-secondary: #817783;
+  --color-border: #eadfe5;
+
+  --color-success: #31966b;
+  --color-success-light: #e6f5ed;
+  --color-warning: #d99a32;
+  --color-warning-light: #fff4dc;
+  --color-danger: #d94c59;
+  --color-danger-light: #fdebed;
+  --color-info: #548bc7;
+  --color-info-light: #eaf3fc;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+
+  --shadow-card: 0 3px 12px rgba(70, 40, 55, 0.06);
+
+  --font-family: 'Inter', Arial, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  font-family: var(--font-family);
+  background: var(--color-background);
+  color: var(--color-text);
+}
