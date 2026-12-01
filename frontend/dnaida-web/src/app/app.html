@@ -70,4 +70,11 @@
       placeholder="Buscar producto por nombre o código..."
     />
   </div>
+  <!--  -->
+  <!--  -->
+  <app-pagination
+    [currentPage]="currentPage"
+    [totalPages]="totalPages"
+    (pageChange)="changePage($event)"
+  />
 </main>

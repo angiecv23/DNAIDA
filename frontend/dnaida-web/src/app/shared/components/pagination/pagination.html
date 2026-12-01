@@ -1,1 +1,25 @@
-<p>pagination works!</p>
+<div class="pagination-container">
+
+  <button
+    type="button"
+    class="pagination-button"
+    [disabled]="currentPage <= 1"
+    (click)="previousPage()"
+  >
+    Anterior
+  </button>
+
+  <span class="pagination-info">
+    Página {{ currentPage }} de {{ totalPages }}
+  </span>
+
+  <button
+    type="button"
+    class="pagination-button"
+    [disabled]="currentPage >= totalPages"
+    (click)="nextPage()"
+  >
+    Siguiente
+  </button>
+
+</div>

@@ -5,6 +5,7 @@ import { AppInput } from './shared/components/app-input/input';
 import { AlertComponent } from './shared/components/alert/alert';
 import { TableComponent, TableColumn } from './shared/components/table/table';
 import { SearchInputComponent } from './shared/components/search-input/search-input';
+import { PaginationComponent } from './shared/components/pagination/pagination';
 
 @Component({
   selector: 'app-root',
@@ -15,7 +16,8 @@ import { SearchInputComponent } from './shared/components/search-input/search-in
     AppInput,
     AlertComponent,
     TableComponent,
-    SearchInputComponent
+    SearchInputComponent,
+    PaginationComponent
   ],
   templateUrl: './app.html',
   styleUrl: './app.scss'
@@ -52,4 +54,11 @@ export class App {
       stock: 0
     }
   ];
+
+  currentPage = 1;
+  totalPages = 5;
+
+  changePage(page: number): void {
+    this.currentPage = page;
+  }
 }
