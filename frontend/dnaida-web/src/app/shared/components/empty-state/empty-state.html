@@ -1,1 +1,16 @@
-<p>empty-state works!</p>
+<div class="empty-state">
+  <div class="empty-icon">
+    <span>∅</span>
+  </div>
+  <h3>{{ title }}</h3>
+  <p>{{ message }}</p>
+  @if (actionLabel) {
+    <button
+      type="button"
+      class="empty-action"
+      (click)="action.emit()"
+    >
+      {{ actionLabel }}
+    </button>
+  }
+</div>
