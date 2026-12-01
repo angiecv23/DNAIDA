@@ -1,14 +1,22 @@
 import { Component } from '@angular/core';
 import { Button } from './shared/components/button/button';
 import { Badge } from './shared/components/badge/badge';
-import { AppInput } from './shared/components/input/input';
+import { AppInput } from './shared/components/app-input/input';
 import { AlertComponent } from './shared/components/alert/alert';
 import { TableComponent, TableColumn } from './shared/components/table/table';
+import { SearchInputComponent } from './shared/components/search-input/search-input';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [Button, Badge, AppInput, AlertComponent, TableComponent],
+  imports: [
+    Button,
+    Badge,
+    AppInput,
+    AlertComponent,
+    TableComponent,
+    SearchInputComponent
+  ],
   templateUrl: './app.html',
   styleUrl: './app.scss'
 })

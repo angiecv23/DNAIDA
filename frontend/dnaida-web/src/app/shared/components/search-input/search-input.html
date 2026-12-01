@@ -1,1 +1,10 @@
-<p>search-input works!</p>
+<div class="search-container">
+  <span class="search-icon">⌕</span>
+
+  <input
+    type="search"
+    [value]="value"
+    [placeholder]="placeholder"
+    (input)="onSearch($event)"
+  >
+</div>
