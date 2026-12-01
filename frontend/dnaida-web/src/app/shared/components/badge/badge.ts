@@ -1,9 +1,12 @@
-import { Component } from '@angular/core';
+import { Component, Input } from '@angular/core';
 
 @Component({
   selector: 'app-badge',
+  standalone: true,
   imports: [],
   templateUrl: './badge.html',
-  styleUrl: './badge.scss',
+  styleUrl: './badge.scss'
 })
-export class Badge {}
+export class Badge {
+  @Input() variant: 'success' | 'warning' | 'danger' | 'info' | 'neutral' = 'neutral';
+}
