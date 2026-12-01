@@ -10,6 +10,7 @@ import { EmptyState } from './shared/components/empty-state/empty-state';
 import { Loading } from './shared/components/loading/loading'; 
 import { ConfirmDialog } from './shared/components/confirm-dialog/confirm-dialog';
 import { PageHeader } from './shared/components/page-header/page-header';
+import { Modal } from './shared/components/modal/modal';
 
 @Component({
   selector: 'app-root',
@@ -25,7 +26,8 @@ import { PageHeader } from './shared/components/page-header/page-header';
     EmptyState,
     Loading,
     ConfirmDialog,
-    PageHeader
+    PageHeader,
+    Modal
   ],
   templateUrl: './app.html',
   styleUrl: './app.scss'
@@ -65,25 +67,29 @@ export class App {
   // 
   currentPage = 1;
   totalPages = 5;
-
   changePage(page: number): void {
     this.currentPage = page;
   }
   //  
   showConfirmDialog = false;
   dialogResult = '';
-
   openConfirmDialog(): void {
     this.showConfirmDialog = true;
   }
-
   confirmAction(): void {
     this.dialogResult = 'Has confirmado la operación.';
     this.showConfirmDialog = false;
   }
-
   cancelAction(): void {
     this.dialogResult = 'Has cancelado la operación.';
     this.showConfirmDialog = false;
+  }
+  // 
+  showModal = false;
+  openModal(): void {
+    this.showModal = true;
+  }
+  closeModal(): void {
+    this.showModal = false;
   }
 }

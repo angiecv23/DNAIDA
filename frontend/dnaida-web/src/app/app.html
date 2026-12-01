@@ -133,4 +133,51 @@
       Nuevo producto
     </app-button>
   </app-page-header>
+  <!--  -->
+  <!--  -->
+  <h3>Ventanas modales</h3>
+  <app-button
+    variant="primary"
+    (click)="openModal()"
+  >
+    Registrar producto
+  </app-button>
+  <app-modal
+    [visible]="showModal"
+    title="Nuevo producto"
+    size="medium"
+    (closed)="closeModal()"
+  >
+    <div class="modal-form">
+      <app-input
+        label="Nombre del producto"
+        placeholder="Ej. Conjunto para bebé"
+        [required]="true"
+      />
+      <app-input
+        label="Código del producto"
+        placeholder="Ej. PR004"
+      />
+      <app-input
+        label="Precio de venta"
+        type="number"
+        placeholder="Ej. 35.00"
+      />
+      <div class="modal-form-actions">
+        <app-button
+          variant="secondary"
+          (click)="closeModal()"
+        >
+          Cancelar
+        </app-button>
+        <app-button
+          variant="primary"
+          (click)="closeModal()"
+        >
+          Guardar
+        </app-button>
+      </div>
+    </div>
+  </app-modal>
+
 </main>

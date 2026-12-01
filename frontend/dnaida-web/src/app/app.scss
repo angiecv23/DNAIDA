@@ -64,3 +64,17 @@
 .search-demo {
   margin: 15px 0;
 }
+
+// modal
+.modal-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.modal-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 10px;
+}
