@@ -1,41 +1,171 @@
 :root {
-  --color-primary: #d85b91;
-  --color-primary-dark: #bd4378;
-  --color-primary-light: #fce8f0;
+  /* Colores principales */
+  --color-background: #FFFBFA;
+  --color-surface: #FFFFFF;
+  --color-card: #F8B8D0;
+  --color-border: #F48FB1;
+  --color-primary: #F48FB1;
+  --color-text: #3B1D2A;
 
-  --color-background: #fff8fb;
-  --color-surface: #ffffff;
-  --color-text: #35313a;
-  --color-text-secondary: #817783;
-  --color-border: #eadfe5;
+  /* Variaciones de color */
+  --color-primary-hover: #ed7eaa;
+  --color-primary-light: #fce5ed;
+  --color-text-secondary: #765563;
 
-  --color-success: #31966b;
-  --color-success-light: #e6f5ed;
-  --color-warning: #d99a32;
-  --color-warning-light: #fff4dc;
-  --color-danger: #d94c59;
-  --color-danger-light: #fdebed;
-  --color-info: #548bc7;
-  --color-info-light: #eaf3fc;
+  /* Estados */
+  --color-success: #39845D;
+  --color-warning: #E5A23B;
+  --color-danger: #D94B62;
+  --color-info: #5686B8;
 
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 16px;
+  /* Espaciados oficiales */
+  --spacing-1: 8px;
+  --spacing-2: 16px;
+  --spacing-3: 24px;
+  --spacing-4: 32px;
 
-  --shadow-card: 0 3px 12px rgba(70, 40, 55, 0.06);
+  /* Bordes */
+  --radius-small: 12px;
+  --radius-medium: 16px;
+  --radius-large: 24px;
 
-  --font-family: 'Inter', Arial, sans-serif;
+  /* Tipografía */
+  --font-family: Arial, Helvetica, sans-serif;
+
+  /* Transiciones */
+  --transition: 0.2s ease;
 }
 
 * {
+  margin: 0;
+  padding: 0;
   box-sizing: border-box;
 }
 
-html,
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+}
+
 body {
-  margin: 0;
-  min-height: 100%;
+  min-width: 320px;
+  min-height: 100vh;
   font-family: var(--font-family);
-  background: var(--color-background);
+  background-color: var(--color-background);
   color: var(--color-text);
+  line-height: 1.5;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  color: var(--color-text);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+p,
+span,
+label {
+  color: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+input,
+select,
+textarea,
+button {
+  font: inherit;
+}
+
+input,
+select,
+textarea {
+  color: var(--color-text);
+}
+
+button {
+  cursor: pointer;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+.container {
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: var(--spacing-3);
+}
+
+.card {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-medium);
+  padding: var(--spacing-3);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: var(--spacing-2);
+  text-align: left;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.text-primary {
+  color: var(--color-primary);
+}
+
+.text-secondary {
+  color: var(--color-text-secondary);
+}
+
+.bg-primary {
+  background-color: var(--color-primary);
+}
+
+.bg-surface {
+  background-color: var(--color-surface);
+}
+
+/* AJUSTE DEL LAYOUT CUANDO EL SIDEBAR SE CONTRAE */
+body:has(.sidebar.collapsed) .main-layout {
+  grid-template-columns: 85px minmax(0, 1fr) !important;
+}
+
+body:has(.sidebar.collapsed) app-sidebar {
+  width: 85px !important;
+  min-width: 85px !important;
+  overflow: hidden;
+}
+
+@media (max-width: 1000px) {
+  .main-layout {
+    grid-template-columns: 85px minmax(0, 1fr) !important;
+  }
+
+  app-sidebar {
+    width: 85px !important;
+    min-width: 85px !important;
+    overflow: hidden;
+  }
+}
+@media (max-width: 768px) {
+  .container {
+    padding: var(--spacing-2);
+  }
 }
