@@ -1,10 +1,12 @@
 <header class="topbar">
 
   <div class="topbar-left">
-    <div class="page-context">
-      <span class="store-name">{{ nombreTienda }}</span>
-      <span class="date">{{ fechaActual }}</span>
-    </div>
+    <app-breadcrumb
+      [items]="[
+        { label: 'Inicio', route: '/' },
+        { label: 'Inventario' }
+      ]">
+    </app-breadcrumb>
   </div>
 
   <div class="topbar-right">

@@ -3,7 +3,7 @@
   height: 100%;
   min-width: 0;
   position: relative;
-  z-index: 20;
+  z-index: 100;
   overflow: visible;
 }
 
@@ -17,20 +17,20 @@
   background: var(--color-primary-light);
   transition: width 0.25s ease;
 }
-// no collapsado
+
 .sidebar-panel {
   display: flex;
   flex-direction: column;
   width: 240px;
   min-height: 100vh;
   height: 100%;
-  padding: 25px 16px 18px;
+  padding: 18px 16px 18px;
   background: var(--color-primary-light);
   color: var(--color-text);
 }
 
 .sidebar-brand {
-  padding: 0 8px 18px;
+  padding: 0 4px 10px;
 }
 
 .brand-header {
@@ -46,9 +46,9 @@
 
 .brand-overline {
   display: block;
-  margin-bottom: 5px;
+  margin-bottom: 1px;
   color: var(--color-primary-dark);
-  font-size: 9px;
+  font-size: 8px;
   font-weight: 700;
   letter-spacing: 1.5px;
 }
@@ -96,6 +96,7 @@
   background: var(--color-border);
 }
 
+/* NAVEGACIÓN EXPANDIDA */
 .sidebar-navigation {
   display: flex;
   flex-direction: column;
@@ -200,29 +201,31 @@
   }
 }
 
-// collapsado
 .sidebar-rail {
   display: none;
   flex-direction: column;
   align-items: center;
   width: 85px;
+  min-width: 85px;
   min-height: 100vh;
   height: 100%;
-  padding: 28px 0 18px;
+  padding: 25px 0 18px;
   overflow: visible;
   background: var(--color-primary-light);
   color: var(--color-text);
 }
 
-/* ENCABEZADO CENTRADO */
+/* CABECERA */
 .rail-header {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
+  gap: 3px;
   width: 100%;
+  height: 30px;
+  flex-shrink: 0;
   padding: 0 5px;
-  margin-bottom: 18px;
+  margin-bottom: 20px;
 }
 
 .rail-logo {
@@ -232,9 +235,9 @@
   flex-shrink: 0;
   width: 38px;
   height: 38px;
-  border: 1.5px solid var(--color-primary);
-  border-radius: 12px;
-  background: white;
+  border: 1.5px solid var(--color-border);
+  border-radius: 10px;
+  background: transparent;
 
   span {
     color: var(--color-primary-dark);
@@ -256,16 +259,17 @@
 .rail-divider {
   width: 34px;
   height: 1px;
+  flex-shrink: 0;
   margin: 0 auto 20px;
   background: var(--color-border);
 }
 
-/* ICONOS */
+/* NAVEGACIÓN CONTRAÍDA */
 .rail-navigation {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 9px;
+  gap: 6px;
   width: 100%;
   overflow: visible;
 }
@@ -278,6 +282,7 @@
   flex-shrink: 0;
   width: 43px;
   height: 43px;
+  padding: 0;
   border: none;
   border-radius: 12px;
   background: transparent;
@@ -296,15 +301,21 @@
     color: var(--color-primary-dark);
     box-shadow: 0 2px 8px rgba(70, 40, 55, 0.06);
   }
+
+  svg {
+    width: 21px;
+    height: 21px;
+    flex-shrink: 0;
+  }
 }
 
-/* TOOLTIP: NOMBRE DEL MÓDULO */
+/* ToOLTIP */
 .rail-link[data-tooltip]::after {
   content: attr(data-tooltip);
   position: absolute;
   top: 50%;
   left: calc(100% + 12px);
-  z-index: 1000;
+  z-index: 1001;
   padding: 9px 13px;
   border-radius: 8px;
   background: var(--color-text);
@@ -334,6 +345,11 @@
 
 .logout-rail {
   color: var(--color-danger);
+
+  &:hover {
+    background: rgba(217, 76, 89, 0.10);
+    color: var(--color-danger);
+  }
 }
 
 .sidebar.collapsed {
@@ -350,17 +366,34 @@
   }
 }
 
-:host {
-  position: relative;
-  z-index: 100;
-  overflow: visible !important;
-}
-
 .sidebar,
 .sidebar-rail,
 .rail-header,
 .rail-navigation,
 .rail-bottom {
+  overflow: visible;
+}
+
+.rail-link[data-tooltip]:hover {
+  z-index: 1000;
+}
+
+
+/* Evitar que los tooltips queden detrás del contenido */
+:host {
+  position: relative;
+  z-index: 9999;
+  overflow: visible !important;
+}
+
+.sidebar {
+  position: relative;
+  z-index: 9999;
+  overflow: visible !important;
+}
+
+.sidebar-rail,
+.rail-navigation {
   overflow: visible !important;
 }
 
@@ -370,12 +403,13 @@
 }
 
 .rail-link[data-tooltip]:hover {
-  z-index: 1000;
+  z-index: 10000;
 }
 
 .rail-link[data-tooltip]::after {
-  z-index: 1001;
+  z-index: 10001;
 }
+
 
 @media (max-width: 1000px) {
   .sidebar {

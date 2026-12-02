@@ -3,7 +3,7 @@
   --color-background: #FFFBFA;
   --color-surface: #FFFFFF;
   --color-card: #F8B8D0;
-  --color-border: #F48FB1;
+  --color-border: #b8668152;
   --color-primary: #F48FB1;
   --color-text: #3B1D2A;
 
@@ -142,7 +142,6 @@ td {
   background-color: var(--color-surface);
 }
 
-/* AJUSTE DEL LAYOUT CUANDO EL SIDEBAR SE CONTRAE */
 body:has(.sidebar.collapsed) .main-layout {
   grid-template-columns: 85px minmax(0, 1fr) !important;
 }

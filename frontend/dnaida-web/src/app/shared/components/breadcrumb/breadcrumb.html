@@ -1,0 +1,19 @@
+<nav class="breadcrumb" aria-label="Ruta de navegación">
+
+  @for (item of items; track $index) {
+    @if (!$first) {
+      <span class="breadcrumb-separator">/</span>
+    }
+
+    @if (item.route && !$last) {
+      <a [routerLink]="item.route" class="breadcrumb-link">
+        {{ item.label }}
+      </a>
+    } @else {
+      <span class="breadcrumb-current" aria-current="page">
+        {{ item.label }}
+      </span>
+    }
+  }
+
+</nav>

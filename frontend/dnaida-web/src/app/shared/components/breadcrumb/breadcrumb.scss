@@ -1,0 +1,33 @@
+:host {
+  display: inline-flex;
+  min-width: 0;
+}
+
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  min-width: 0;
+  font-size: 12px;
+}
+
+.breadcrumb-link {
+  color: var(--color-text-secondary);
+  text-decoration: none;
+  transition: color 0.2s ease;
+
+  &:hover {
+    color: var(--color-primary-dark);
+  }
+}
+
+.breadcrumb-separator {
+  color: var(--color-text-secondary);
+  opacity: 0.55;
+}
+
+.breadcrumb-current {
+  color: var(--color-text);
+  font-weight: 650;
+}
