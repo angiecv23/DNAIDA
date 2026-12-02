@@ -1,0 +1,36 @@
+
+<aside class="sidebar">
+
+  <div class="sidebar-brand">
+    <h1>D'Naida</h1>
+    <p>Pequeños detalles,<br>grandes sonrisas.</p>
+  </div>
+
+  <nav class="sidebar-navigation">
+
+    @for (item of menuItems; track item.route) {
+      <a
+        [routerLink]="item.route"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        class="sidebar-link">
+
+        {{ item.label }}
+
+      </a>
+    }
+
+  </nav>
+
+  <div class="sidebar-bottom">
+
+    <div class="sidebar-message">
+      <h3>Todo bajo control</h3>
+      <p>Una venta a la vez.<br>Estamos contigo.</p>
+    </div>
+
+    <p class="sidebar-location">Gamarra · Lima, Perú</p>
+
+  </div>
+
+</aside>
