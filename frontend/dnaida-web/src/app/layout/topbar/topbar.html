@@ -1,1 +1,30 @@
-<p>topbar works!</p>
+<header class="topbar">
+
+  <div class="topbar-left">
+    <div class="page-context">
+      <span class="store-name">{{ nombreTienda }}</span>
+      <span class="date">{{ fechaActual }}</span>
+    </div>
+  </div>
+
+  <div class="topbar-right">
+
+    <div class="cash-status">
+      <span class="status-indicator"></span>
+      <span>{{ estadoCaja }}</span>
+    </div>
+
+    <div class="user-profile">
+      <div class="user-avatar">
+        {{ nombreUsuario.charAt(0) }}
+      </div>
+
+      <div class="user-information">
+        <span class="user-name">{{ nombreUsuario }}</span>
+        <span class="user-role">Administrador</span>
+      </div>
+    </div>
+
+  </div>
+
+</header>
