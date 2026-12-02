@@ -6,37 +6,4 @@
   border-radius: 12px;
 }
 
-table {
-  width: 100%;
-  border-collapse: collapse;
-  text-align: left;
-}
-
-thead {
-  background: var(--color-primary-light);
-}
-
-th {
-  padding: 15px;
-  color: var(--color-text);
-  font-size: 13px;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
-td {
-  padding: 15px;
-  color: var(--color-text);
-  font-size: 14px;
-  border-top: 1px solid var(--color-border);
-}
-
-tbody tr:hover {
-  background: #fff8fb;
-}
-
-.empty-message {
-  padding: 30px;
-  text-align: center;
-  color: var(--color-text-secondary);
-}
+/* Mantener aquí los demás estilos que ya tienes */

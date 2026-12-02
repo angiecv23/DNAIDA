@@ -1,23 +1,11 @@
 <div class="main-layout">
   <app-sidebar></app-sidebar>
+
   <main class="main-content">
     <app-topbar></app-topbar>
+
     <section class="page-content">
-      <div class="welcome-section">
-        <span class="welcome-label">PANEL PRINCIPAL</span>
-        <h1>Bienvenida a D'Naida</h1>
-        <p>
-          Administra tus ventas, inventario y operaciones
-          desde un solo lugar.
-        </p>
-      </div>
-      <div class="dashboard-placeholder">
-        <h2>Tu negocio, organizado en un solo lugar</h2>
-        <p>
-          Aquí construiremos el dashboard con los indicadores,
-          movimientos y resumen de tu negocio.
-        </p>
-      </div>
+      <router-outlet></router-outlet>
     </section>
   </main>
 </div>

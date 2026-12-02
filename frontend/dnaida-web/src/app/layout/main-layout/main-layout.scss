@@ -1,52 +1,64 @@
-
 :host {
   display: block;
-  min-height: 100vh;
-  overflow: visible;
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
 }
 
 .main-layout {
-  position: relative;
   display: grid;
-  grid-template-columns: 240px minmax(0, 1fr);
-  min-height: 100vh;
+  grid-template-columns: 224px minmax(0, 1fr);
+  width: 100%;
+  height: 100vh;
+  min-height: 0;
+  overflow: hidden;
   background: var(--color-background);
-  overflow: visible;
   transition: grid-template-columns 0.25s ease;
 }
 
-/* Sidebar contraído */
-.main-layout:has(app-sidebar .sidebar.collapsed) {
-  grid-template-columns: 85px minmax(0, 1fr);
-}
-
-/* Sidebar siempre por encima del contenido */
+/* SIDEBAR FIJO */
 app-sidebar {
   display: block;
   position: relative;
-  z-index: 9999;
+  z-index: 100;
   width: 100%;
-  min-width: 0;
+  height: 100vh;
+  min-height: 0;
   overflow: visible;
 }
 
-/* Contenido principal */
+/* CONTENIDO PRINCIPAL */
 .main-content {
-  position: relative;
-  z-index: 1;
   display: flex;
   flex-direction: column;
   min-width: 0;
-  overflow: visible;
+  min-height: 0;
+  height: 100vh;
+  overflow: hidden;
+  position: relative;
 }
 
+/* TOPBAR FIJO */
+app-topbar {
+  display: block;
+  position: relative;
+  z-index: 50;
+  flex: 0 0 auto;
+  width: 100%;
+}
+
+/* SOLO ESTA ZONA SE DESPLAZA */
 .page-content {
   flex: 1;
+  min-height: 0;
   min-width: 0;
   padding: 32px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
 }
 
-/* Bienvenida */
+/* BIENVENIDA */
 .welcome-section {
   margin-bottom: 28px;
 
@@ -71,7 +83,7 @@ app-sidebar {
   }
 }
 
-/* Tarjeta provisional del dashboard */
+/* CONTENEDOR DEL DASHBOARD */
 .dashboard-placeholder {
   display: flex;
   flex-direction: column;
@@ -90,18 +102,22 @@ app-sidebar {
   }
 
   p {
-    max-width: 520px;
     margin: 0;
+    max-width: 520px;
     font-size: 14px;
     line-height: 1.7;
     color: var(--color-text-secondary);
   }
 }
 
-/* Pantallas pequeñas */
+/* SIDEBAR CONTRAÍDO */
+.main-layout:has(.sidebar.collapsed) {
+  grid-template-columns: 85px minmax(0, 1fr);
+}
+
+/* RESPONSIVE */
 @media (max-width: 1000px) {
-  .main-layout,
-  .main-layout:has(app-sidebar .sidebar.collapsed) {
+  .main-layout {
     grid-template-columns: 85px minmax(0, 1fr);
   }
 

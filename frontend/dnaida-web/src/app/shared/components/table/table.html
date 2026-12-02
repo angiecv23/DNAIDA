@@ -1,3 +1,4 @@
+
 <div class="table-container">
   <table>
     <thead>
@@ -9,7 +10,7 @@
     </thead>
 
     <tbody>
-      @for (row of rows; track $index) {
+      @for (row of visibleRows; track $index) {
         <tr>
           @for (column of columns; track column.key) {
             <td>{{ row[column.key] ?? '-' }}</td>
@@ -25,3 +26,11 @@
     </tbody>
   </table>
 </div>
+
+@if (rows.length > pageSize) {
+  <app-pagination
+    [currentPage]="currentPage"
+    [totalPages]="totalPages"
+    (pageChange)="changePage($event)"
+  />
+}

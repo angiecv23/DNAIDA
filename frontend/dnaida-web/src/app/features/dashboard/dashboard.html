@@ -1,0 +1,116 @@
+
+<div class="dashboard">
+
+  <app-page-header
+    title="¡Hola! Tu tienda, al día."
+    [description]="fechaActual + ' · Resumen de hoy'">
+
+    <button class="back-button" type="button" (click)="volverAtras()">
+      ← Atrás
+    </button>
+
+  </app-page-header>
+
+  <!-- TARJETAS DE RESUMEN -->
+  <section class="summary-grid">
+
+    <article class="summary-card">
+      <span>Ventas del día</span>
+      <strong>{{ ventasDelDia }}</strong>
+      <small>12 ventas registradas</small>
+    </article>
+
+    <article class="summary-card">
+      <span>Efectivo</span>
+      <strong>{{ efectivo }}</strong>
+      <small>8 ventas cobradas</small>
+    </article>
+
+    <article class="summary-card">
+      <span>Yape</span>
+      <strong>{{ yape }}</strong>
+      <small>4 pagos confirmados</small>
+    </article>
+
+    <article class="summary-card">
+      <span>Productos con stock bajo</span>
+      <strong>{{ productosStockBajo }}</strong>
+      <small>Revisa antes de vender</small>
+    </article>
+
+  </section>
+
+  <!-- ACCIONES RÁPIDAS -->
+  <section class="quick-actions">
+    <h2>¿Qué hacemos ahora?</h2>
+
+    <div class="actions-grid">
+      <a routerLink="/ventas/nueva" class="action-button primary">
+        + Nueva venta
+      </a>
+
+      <a routerLink="/cambios" class="action-button">
+        Registrar cambio
+      </a>
+
+      <a routerLink="/caja" class="action-button">
+        Cierre de caja
+      </a>
+    </div>
+  </section>
+
+  <!-- ÚLTIMAS VENTAS Y ALERTAS -->
+  <section class="bottom-grid">
+
+    <article class="panel sales-panel">
+      <h2>Últimas ventas</h2>
+
+      <div class="sales-table-wrapper">
+        <app-table
+          [columns]="columnasVentas"
+          [rows]="ultimasVentas"
+          [pageSize]="5"
+          emptyMessage="Todavía no hay ventas registradas"
+        />
+      </div>
+
+      <a routerLink="/ventas" class="text-link">
+        Ver todas las ventas →
+      </a>
+    </article>
+
+    <article class="panel attention-panel">
+      <h2>Un poquito de atención</h2>
+
+      <div class="attention-label">Stock bajo</div>
+
+      <p>
+        Hay {{ productosStockBajo }} productos que necesitan reposición.
+      </p>
+
+      <div class="product-alerts">
+        @for (producto of productosBajoStock; track producto.nombre) {
+          <div class="product-alert">
+            <strong>{{ producto.nombre }}</strong>
+            <span>{{ producto.detalle }}</span>
+          </div>
+        }
+      </div>
+
+      <a routerLink="/inventario" class="action-button">
+        Revisar inventario
+      </a>
+    </article>
+
+  </section>
+
+  <footer class="dashboard-footer">
+    <span>Hecho para cuidar tu negocio, sin complicaciones.</span>
+    <span>Datos de ejemplo · S/</span>
+  </footer>
+
+  <button class="ai-button" type="button" title="Asistente de IA">
+    IA
+  </button>
+
+</div>
