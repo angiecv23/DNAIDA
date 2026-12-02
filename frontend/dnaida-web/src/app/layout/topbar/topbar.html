@@ -1,12 +1,7 @@
 <header class="topbar">
 
   <div class="topbar-left">
-    <app-breadcrumb
-      [items]="[
-        { label: 'Inicio', route: '/' },
-        { label: 'Inventario' }
-      ]">
-    </app-breadcrumb>
+    <app-breadcrumb [items]="breadcrumbItems"></app-breadcrumb>
   </div>
 
   <div class="topbar-right">
