@@ -120,9 +120,7 @@ export class AperturaCaja {
   }
 
   abrirCaja(): void {
-    this.store.montoApertura.set(this.totalContado());
-    this.store.observacionApertura.set(this.observacion());
-    this.store.cajaAbierta.set(true);
+    this.store.abrirCaja(this.totalContado(), this.observacion());
     this.router.navigate(['/caja']);
   }
 }

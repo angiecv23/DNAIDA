@@ -31,8 +31,7 @@ export class Auth {
       return;
     }
     this.errorMensaje.set('');
-    const nombreFormateado = user.charAt(0).toUpperCase() + user.slice(1);
-    this.store.usuarioActual.set(nombreFormateado);
+    this.store.iniciarSesion(user, this.contrasena().trim());
     this.router.navigate(['/dashboard']);
   }
 }

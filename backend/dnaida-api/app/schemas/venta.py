@@ -7,6 +7,7 @@ from datetime import datetime
 class DetalleVentaCreate(BaseModel):
     producto_id: int
     cantidad_piezas: int
+    precio_unitario: Optional[Decimal] = None
 
 class DetalleVentaResponse(BaseModel):
     producto_id: int

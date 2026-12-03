@@ -74,7 +74,11 @@ export class Caja {
       return;
     }
     this.errorCierre.set('');
-    this.store.cajaAbierta.set(false);
+    this.store.cerrarCaja(
+      Number(this.efectivoContado()),
+      Number(this.yapeVerificado()),
+      this.motivoDiferencia().trim() || undefined
+    );
     this.cierreConfirmado.set(true);
   }
 }

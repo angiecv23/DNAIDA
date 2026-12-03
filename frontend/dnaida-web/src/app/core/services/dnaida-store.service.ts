@@ -1,4 +1,6 @@
-import { Injectable, computed, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { catchError, forkJoin, of } from 'rxjs';
 import {
   BoletaVenta,
   CambioRegistro,
@@ -24,6 +26,15 @@ import {
 
 @Injectable({ providedIn: 'root' })
 export class DnaidaStoreService {
+  private http = inject(HttpClient);
+  readonly apiUrl = 'http://localhost:8000/api/v1';
+
+  readonly backendConectado = signal(false);
+  readonly cajaIdActual = signal<number>(1);
+  readonly productoIdMap = signal<Record<string, number>>({});
+  readonly clienteIdMap = signal<Record<string, number>>({});
+  readonly proveedorIdMap = signal<Record<string, number>>({});
+
   readonly usuarioActual = signal('Naida');
   readonly cajaAbierta = signal(true);
   readonly montoApertura = signal(50.0);
@@ -111,116 +122,8 @@ export class DnaidaStoreService {
       total: 128,
       piezas: 4,
       items: [
-        {
-          codigo: 'BD-001',
-          nombre: 'Body de algodón',
-          talla: '6 meses',
-          color: 'Rosa',
-          cantidad: 3,
-          precioUnitario: 25,
-          subtotal: 75
-        },
-        {
-          codigo: 'CJ-002',
-          nombre: 'Conjunto osito',
-          talla: '12 meses',
-          color: 'Beige',
-          cantidad: 1,
-          precioUnitario: 53,
-          subtotal: 53
-        }
-      ]
-    },
-    {
-      numero: 'B001-00127',
-      fecha: '16/11/2026',
-      hora: '10:05',
-      tipoVenta: 'En el momento',
-      nivel: 'Unidad',
-      precioEtiqueta: 'Precio 1 aplicado automáticamente',
-      metodoPago: 'Efectivo',
-      estado: 'Emitida',
-      total: 58,
-      piezas: 2,
-      items: [
-        {
-          codigo: 'BD-001',
-          nombre: 'Body de algodón',
-          talla: '6 meses',
-          color: 'Celeste',
-          cantidad: 2,
-          precioUnitario: 29,
-          subtotal: 58
-        }
-      ]
-    },
-    {
-      numero: 'B001-00126',
-      fecha: '16/11/2026',
-      hora: '09:48',
-      tipoVenta: 'En el momento',
-      nivel: 'Por mayor',
-      precioEtiqueta: 'Precio 3 aplicado automáticamente',
-      metodoPago: 'Efectivo',
-      estado: 'Emitida',
-      total: 75,
-      piezas: 3,
-      items: [
-        {
-          codigo: 'BD-001',
-          nombre: 'Body de algodón',
-          talla: '9 meses',
-          color: 'Blanco',
-          cantidad: 3,
-          precioUnitario: 25,
-          subtotal: 75
-        }
-      ]
-    },
-    {
-      numero: 'B001-00125',
-      fecha: '16/11/2026',
-      hora: '09:22',
-      tipoVenta: 'En el momento',
-      nivel: 'Unidad',
-      precioEtiqueta: 'Precio 1 aplicado automáticamente',
-      metodoPago: 'Yape',
-      estado: 'Emitida',
-      total: 72,
-      piezas: 2,
-      items: [
-        {
-          codigo: 'BD-014',
-          nombre: 'Body premium',
-          talla: '9 meses',
-          color: 'Crema',
-          cantidad: 2,
-          precioUnitario: 36,
-          subtotal: 72
-        }
-      ]
-    },
-    {
-      numero: 'B001-00098',
-      fecha: '01/11/2026',
-      hora: '15:10',
-      tipoVenta: 'En el momento',
-      nivel: 'Unidad',
-      precioEtiqueta: 'Precio 1 aplicado automáticamente',
-      metodoPago: 'Efectivo',
-      estado: 'Emitida',
-      total: 59,
-      piezas: 1,
-      items: [
-        {
-          codigo: 'CJ-002',
-          nombre: 'Conjunto osito',
-          talla: '12 meses',
-          color: 'Beige',
-          cantidad: 1,
-          precioUnitario: 59,
-          subtotal: 59
-        }
+        { codigo: 'BD-001', nombre: 'Body de algodón', talla: '6 meses', color: 'Rosa', cantidad: 3, precioUnitario: 25, subtotal: 75 },
+        { codigo: 'CJ-002', nombre: 'Conjunto osito', talla: '12 meses', color: 'Beige', cantidad: 1, precioUnitario: 53, subtotal: 53 }
       ]
     }
   ]);
@@ -230,20 +133,8 @@ export class DnaidaStoreService {
       codigo: 'C-00016',
       fecha: '16 de noviembre de 2026 · 11:05',
       boletaOriginal: 'B001-00128',
-      prendaDevuelta: {
-        codigo: 'BD-001',
-        nombre: 'Body de algodón',
-        talla: '6 meses',
-        color: 'Rosa',
-        precioPagado: 25
-      },
-      prendaEntregada: {
-        codigo: 'BD-014',
-        nombre: 'Body premium',
-        talla: '9 meses',
-        color: 'Crema',
-        precioVigente: 32
-      },
+      prendaDevuelta: { codigo: 'BD-001', nombre: 'Body de algodón', talla: '6 meses', color: 'Rosa', precioPagado: 25 },
+      prendaEntregada: { codigo: 'BD-014', nombre: 'Body premium', talla: '9 meses', color: 'Crema', precioVigente: 32 },
       nivelConservado: 'Por mayor · Precio 3',
       diferencia: 7
     }
@@ -251,14 +142,7 @@ export class DnaidaStoreService {
 
   readonly kardex = signal<MovimientoKardex[]>([
     { id: 'K-1', productoCodigo: 'BD-001', fecha: '16/11 · 11:05', tipo: 'Cambio', cantidadTexto: '+1', saldo: 18, motivo: 'Devolución · C-00016' },
-    { id: 'K-2', productoCodigo: 'BD-001', fecha: '16/11 · 10:32', tipo: 'Salida', cantidadTexto: '−3', saldo: 17, motivo: 'Venta · B001-00128' },
-    { id: 'K-3', productoCodigo: 'BD-001', fecha: '15/11 · 16:40', tipo: 'Salida', cantidadTexto: '−9', saldo: 20, motivo: 'Ventas · B001-00119' },
-    { id: 'K-4', productoCodigo: 'BD-001', fecha: '14/11 · 14:20', tipo: 'Entrada', cantidadTexto: '+29', saldo: 29, motivo: 'Entrega · Taller Rosita (lote L-031)' },
-    { id: 'K-5', productoCodigo: 'BD-001', fecha: '14/11 · 09:00', tipo: 'Saldo inicial', cantidadTexto: '0', saldo: 0, motivo: 'Apertura del mes' },
-    { id: 'K-6', productoCodigo: 'CJ-002', fecha: '16/11 · 10:32', tipo: 'Salida', cantidadTexto: '−1', saldo: 3, motivo: 'Venta · B001-00128' },
-    { id: 'K-7', productoCodigo: 'PL-003', fecha: '15/11 · 12:10', tipo: 'Salida', cantidadTexto: '−4', saldo: 2, motivo: 'Venta · B001-00112' },
-    { id: 'K-8', productoCodigo: 'PJ-004', fecha: '15/11 · 17:00', tipo: 'Salida', cantidadTexto: '−3', saldo: 1, motivo: 'Venta · B001-00121' },
-    { id: 'K-9', productoCodigo: 'BD-014', fecha: '16/11 · 09:22', tipo: 'Salida', cantidadTexto: '−2', saldo: 18, motivo: 'Venta · B001-00125' }
+    { id: 'K-2', productoCodigo: 'BD-001', fecha: '16/11 · 10:32', tipo: 'Salida', cantidadTexto: '−3', saldo: 17, motivo: 'Venta · B001-00128' }
   ]);
 
   readonly denominacionesIniciales = signal<DenominacionCaja[]>([
@@ -271,99 +155,14 @@ export class DnaidaStoreService {
   ]);
 
   readonly egresos = signal<EgresoCaja[]>([
-    {
-      id: 'EG-1',
-      hora: '09:15',
-      concepto: 'Luz',
-      detalle: 'Recibo noviembre · Luz del Sur',
-      importe: 30,
-      pagadoCon: 'Efectivo de caja',
-      responsable: 'Naida'
-    },
-    {
-      id: 'EG-2',
-      hora: '12:40',
-      concepto: 'Taller',
-      detalle: 'Pasajes para recoger lote · Taller Rosita',
-      importe: 15,
-      pagadoCon: 'Efectivo de caja',
-      responsable: 'Naida'
-    }
+    { id: 'EG-1', hora: '09:15', concepto: 'Luz', detalle: 'Recibo noviembre · Luz del Sur', importe: 30, pagadoCon: 'Efectivo de caja', responsable: 'Naida' },
+    { id: 'EG-2', hora: '12:40', concepto: 'Taller', detalle: 'Pasajes para recoger lote · Taller Rosita', importe: 15, pagadoCon: 'Efectivo de caja', responsable: 'Naida' }
   ]);
 
   readonly clientes = signal<Cliente[]>([
-    {
-      id: 'CL-1',
-      nombre: 'Rosa Quispe',
-      telefono: '987 654 321',
-      documento: '10452389011',
-      negocio: 'Comercial Rosita',
-      ciudad: 'Arequipa',
-      agenciaPreferida: 'Shalom',
-      pedidos: 3,
-      comprado: 10860,
-      activo: true
-    },
-    {
-      id: 'CL-2',
-      nombre: 'Luz Ramos',
-      telefono: '986 220 114',
-      documento: '44219873',
-      negocio: '',
-      ciudad: 'Piura',
-      agenciaPreferida: 'Olva Courier',
-      pedidos: 2,
-      comprado: 8800,
-      activo: true
-    },
-    {
-      id: 'CL-3',
-      nombre: 'Eva Torres',
-      telefono: '985 310 778',
-      documento: '41827364',
-      negocio: 'Novedades Eva',
-      ciudad: 'Trujillo',
-      agenciaPreferida: 'Shalom',
-      pedidos: 2,
-      comprado: 6600,
-      activo: true
-    },
-    {
-      id: 'CL-4',
-      nombre: 'Ana Flores',
-      telefono: '984 551 902',
-      documento: '45910234',
-      negocio: 'Tienda Infantil Ana',
-      ciudad: 'Cusco',
-      agenciaPreferida: 'Shalom',
-      pedidos: 1,
-      comprado: 2200,
-      activo: true
-    },
-    {
-      id: 'CL-5',
-      nombre: 'María León',
-      telefono: '983 640 215',
-      documento: '43091822',
-      negocio: '',
-      ciudad: 'Huancayo',
-      agenciaPreferida: 'Marvisur',
-      pedidos: 1,
-      comprado: 2200,
-      activo: true
-    },
-    {
-      id: 'CL-6',
-      nombre: 'Carmen Díaz',
-      telefono: '982 715 330',
-      documento: '46102938',
-      negocio: 'Bazar Carmen',
-      ciudad: 'Chiclayo',
-      agenciaPreferida: 'Olva Courier',
-      pedidos: 1,
-      comprado: 2260,
-      activo: true
-    }
+    { id: 'CL-1', nombre: 'Rosa Quispe', telefono: '987 654 321', documento: '10452389011', negocio: 'Comercial Rosita', ciudad: 'Arequipa', agenciaPreferida: 'Shalom', pedidos: 3, comprado: 10860, activo: true },
+    { id: 'CL-2', nombre: 'Luz Ramos', telefono: '986 220 114', documento: '44219873', negocio: '', ciudad: 'Piura', agenciaPreferida: 'Olva Courier', pedidos: 2, comprado: 8800, activo: true },
+    { id: 'CL-3', nombre: 'Eva Torres', telefono: '985 310 778', documento: '41827364', negocio: 'Novedades Eva', ciudad: 'Trujillo', agenciaPreferida: 'Shalom', pedidos: 2, comprado: 6600, activo: true }
   ]);
 
   readonly pedidosProvincia = signal<PedidoProvincia[]>([
@@ -392,161 +191,16 @@ export class DnaidaStoreService {
       fotoAbordaje: 'abordaje_PV-0024.jpg · 16/11',
       seguimiento: [
         { estado: 'Cotizado', fecha: '13/11 · 09:20', detalle: 'Presupuesto inicial' },
-        { estado: 'Autorizado', fecha: '14/11 · 10:15', detalle: 'Aprobado por clienta' },
         { estado: 'Enviado', fecha: '16/11 · 09:40 · Shalom', detalle: 'Despachado en agencia' }
-      ]
-    },
-    {
-      id: 'PV-0023',
-      clienteId: 'CL-4',
-      clienteNombre: 'Ana Flores',
-      clienteTelefono: '984 551 902',
-      negocio: 'Tienda Infantil Ana',
-      destino: 'Cusco',
-      articulo: 'Body de algodón',
-      precioPorPieza: 22,
-      piezasRosa: 50,
-      piezasCeleste: 50,
-      piezasTotal: 100,
-      taller: 'Taller Rosita',
-      responsable: 'Carmen',
-      agencia: 'Shalom',
-      modalidad: 'Recojo en agencia',
-      pasaje: 0,
-      formaPago: 'Contra entrega',
-      adelanto: 0,
-      totalConEnvio: 2200,
-      estado: 'Autorizado',
-      fechaCreacion: '14/11/2026',
-      seguimiento: [
-        { estado: 'Cotizado', fecha: '14/11 · 11:00', detalle: 'Presupuesto inicial' },
-        { estado: 'Autorizado', fecha: '15/11 · 09:30', detalle: 'En confección para despacho' }
-      ]
-    },
-    {
-      id: 'PV-0022',
-      clienteId: 'CL-2',
-      clienteNombre: 'Luz Ramos',
-      clienteTelefono: '986 220 114',
-      negocio: '',
-      destino: 'Piura',
-      articulo: 'Body de algodón',
-      precioPorPieza: 22,
-      piezasRosa: 150,
-      piezasCeleste: 150,
-      piezasTotal: 300,
-      taller: 'Taller Rosita',
-      responsable: 'Carmen',
-      agencia: 'Olva Courier',
-      modalidad: 'Recojo en agencia',
-      pasaje: 0,
-      formaPago: 'Adelantado',
-      adelanto: 6600,
-      totalConEnvio: 6600,
-      estado: 'Pagado',
-      fechaCreacion: '12/11/2026',
-      seguimiento: [
-        { estado: 'Cotizado', fecha: '12/11 · 10:00', detalle: 'Presupuesto inicial' },
-        { estado: 'Pagado', fecha: '12/11 · 14:20', detalle: 'Transferencia confirmada' }
-      ]
-    },
-    {
-      id: 'PV-0021',
-      clienteId: 'CL-5',
-      clienteNombre: 'María León',
-      clienteTelefono: '983 640 215',
-      negocio: '',
-      destino: 'Huancayo',
-      articulo: 'Body de algodón',
-      precioPorPieza: 22,
-      piezasRosa: 50,
-      piezasCeleste: 50,
-      piezasTotal: 100,
-      taller: 'Taller Rosita',
-      responsable: 'Carmen',
-      agencia: 'Marvisur',
-      modalidad: 'Recojo en agencia',
-      pasaje: 0,
-      formaPago: 'Contra entrega',
-      adelanto: 0,
-      totalConEnvio: 2200,
-      estado: 'Cotizado',
-      fechaCreacion: '15/11/2026',
-      seguimiento: [
-        { estado: 'Cotizado', fecha: '15/11 · 16:00', detalle: 'Esperando confirmación' }
-      ]
-    },
-    {
-      id: 'PV-0020',
-      clienteId: 'CL-3',
-      clienteNombre: 'Eva Torres',
-      clienteTelefono: '985 310 778',
-      negocio: 'Novedades Eva',
-      destino: 'Trujillo',
-      articulo: 'Body de algodón',
-      precioPorPieza: 22,
-      piezasRosa: 100,
-      piezasCeleste: 100,
-      piezasTotal: 200,
-      taller: 'Taller Rosita',
-      responsable: 'Carmen',
-      agencia: 'Shalom',
-      modalidad: 'Recojo en agencia',
-      pasaje: 0,
-      formaPago: 'Contra entrega',
-      adelanto: 0,
-      totalConEnvio: 4400,
-      estado: 'Entregado',
-      fechaCreacion: '10/11/2026',
-      seguimiento: [
-        { estado: 'Cotizado', fecha: '10/11 · 09:00', detalle: 'Presupuesto inicial' },
-        { estado: 'Enviado', fecha: '12/11 · 08:30 · Shalom', detalle: 'Despachado' },
-        { estado: 'Entregado', fecha: '14/11 · 15:10', detalle: 'Recibido en agencia' }
       ]
     }
   ]);
 
   readonly proveedores = signal<Proveedor[]>([
-    {
-      id: 'PR-1',
-      nombre: 'Textiles Sol',
-      ruc: '20541239801',
-      material: 'Tela jersey',
-      precioReferencia: 'S/ 18.00 / m',
-      contacto: 'María',
-      telefono: '987 111 220',
-      activo: true
-    },
-    {
-      id: 'PR-2',
-      nombre: 'Telas Gamarra',
-      ruc: '20601984312',
-      material: 'Algodón',
-      precioReferencia: 'S/ 19.50 / m',
-      contacto: 'Lucía',
-      telefono: '987 222 330',
-      activo: true
-    },
-    {
-      id: 'PR-3',
-      nombre: 'Tejidos Andinos',
-      ruc: '20498761230',
-      material: 'Tela jersey',
-      precioReferencia: 'S/ 20.00 / m',
-      contacto: 'Pedro',
-      telefono: '987 444 550',
-      activo: true
-    },
-    {
-      id: 'PR-4',
-      nombre: 'Hilos Perú',
-      ruc: '20512894409',
-      material: 'Hilo',
-      precioReferencia: 'S/ 5.00 / cono',
-      contacto: 'José',
-      telefono: '987 333 440',
-      activo: true
-    }
+    { id: 'PR-1', nombre: 'Textiles Sol', ruc: '20541239801', material: 'Tela jersey', precioReferencia: 'S/ 18.00 / m', contacto: 'María', telefono: '987 111 220', activo: true },
+    { id: 'PR-2', nombre: 'Telas Gamarra', ruc: '20601984312', material: 'Algodón', precioReferencia: 'S/ 19.50 / m', contacto: 'Lucía', telefono: '987 222 330', activo: true },
+    { id: 'PR-3', nombre: 'Tejidos Andinos', ruc: '20498761230', material: 'Tela jersey', precioReferencia: 'S/ 20.00 / m', contacto: 'Pedro', telefono: '987 444 550', activo: true },
+    { id: 'PR-4', nombre: 'Hilos Perú', ruc: '20512894409', material: 'Hilo', precioReferencia: 'S/ 5.00 / cono', contacto: 'José', telefono: '987 333 440', activo: true }
   ]);
 
   readonly cotizaciones = signal<CotizacionProveedor[]>([
@@ -556,18 +210,7 @@ export class DnaidaStoreService {
   ]);
 
   readonly compras = signal<CompraMaterial[]>([
-    {
-      id: 'CM-1',
-      fecha: '15/11/2026',
-      material: 'Hilo rosa',
-      modalidad: 'Por menor',
-      color: 'Rosa',
-      cantidad: 12,
-      unidad: 'conos',
-      precioUnitario: 5.0,
-      total: 60,
-      proveedor: 'Hilos Perú'
-    }
+    { id: 'CM-1', fecha: '15/11/2026', material: 'Hilo rosa', modalidad: 'Por menor', color: 'Rosa', cantidad: 12, unidad: 'conos', precioUnitario: 5.0, total: 60, proveedor: 'Hilos Perú' }
   ]);
 
   readonly costosPrecios = signal<EstructuraCosto[]>([
@@ -578,10 +221,10 @@ export class DnaidaStoreService {
   ]);
 
   readonly lotes = signal<LoteProduccion[]>([
-    { codigo: 'L-031', producto: 'Body de algodón rosa', productoCodigo: 'BD-001', piezas: 30, estado: 'Recibido', entregaPrevista: '14/11', taller: 'Taller Rosita', responsable: 'Carmen', observacion: 'Entregado completo en bolsa sellada.' },
-    { codigo: 'L-032', producto: 'PV-0024 · Body rosa y celeste', productoCodigo: 'BD-001', piezas: 200, estado: 'Recibido', entregaPrevista: '15/11', taller: 'Taller Rosita', responsable: 'Carmen', observacion: 'Lote asignado a pedido PV-0024.' },
-    { codigo: 'L-033', producto: 'Polo arcoíris talla 4', productoCodigo: 'PL-003', piezas: 24, estado: 'En confección', entregaPrevista: '20/11', taller: 'Taller Rosita', responsable: 'Carmen', observacion: 'Costura y remalle en proceso.' },
-    { codigo: 'L-034', producto: 'Conjunto osito 12 meses', productoCodigo: 'CJ-002', piezas: 12, estado: 'Corte', entregaPrevista: '23/11', taller: 'Taller Rosita', responsable: 'Carmen', observacion: 'Molde verificado.' }
+    { codigo: 'L-031', producto: 'Body de algodón rosa', productoCodigo: 'BD-001', piezas: 30, estado: 'Recibido', entregaPrevista: '14/11', taller: 'Taller Rosita', responsable: 'Carmen' },
+    { codigo: 'L-032', producto: 'PV-0024 · Body rosa y celeste', productoCodigo: 'BD-001', piezas: 200, estado: 'Recibido', entregaPrevista: '15/11', taller: 'Taller Rosita', responsable: 'Carmen' },
+    { codigo: 'L-033', producto: 'Polo arcoíris talla 4', productoCodigo: 'PL-003', piezas: 24, estado: 'En confección', entregaPrevista: '20/11', taller: 'Taller Rosita', responsable: 'Carmen' },
+    { codigo: 'L-034', producto: 'Conjunto osito 12 meses', productoCodigo: 'CJ-002', piezas: 12, estado: 'Corte', entregaPrevista: '23/11', taller: 'Taller Rosita', responsable: 'Carmen' }
   ]);
 
   readonly sugerenciasIA = signal<SugerenciaIA[]>([
@@ -590,15 +233,182 @@ export class DnaidaStoreService {
     { id: 'IA-3', productoCodigo: 'CJ-002', titulo: 'Conjunto osito · Beige · 12 meses', stockActual: 3, sugerenciaPiezas: 12, materialEstimado: 'Tela e hilo estimados', costoEstimado: 210 }
   ]);
 
-  // Computeds útiles para Dashboard, Caja y Reportes
+  constructor() {
+    this.cargarDesdeApi();
+  }
+
+  cargarDesdeApi(): void {
+    forkJoin({
+      productos: this.http.get<any[]>(`${this.apiUrl}/productos/`).pipe(catchError(() => of(null))),
+      costos: this.http.get<any[]>(`${this.apiUrl}/costos/`).pipe(catchError(() => of(null))),
+      clientes: this.http.get<any[]>(`${this.apiUrl}/clientes/`).pipe(catchError(() => of(null))),
+      proveedores: this.http.get<any[]>(`${this.apiUrl}/proveedores/`).pipe(catchError(() => of(null))),
+      ventas: this.http.get<any[]>(`${this.apiUrl}/ventas/`).pipe(catchError(() => of(null))),
+      egresos: this.http.get<any[]>(`${this.apiUrl}/caja/egresos`).pipe(catchError(() => of(null))),
+      cajaAbierta: this.http.get<any>(`${this.apiUrl}/caja/abierta`).pipe(catchError(() => of(null))),
+      lotes: this.http.get<any[]>(`${this.apiUrl}/produccion/lotes`).pipe(catchError(() => of(null)))
+    }).subscribe(res => {
+      if (res.productos) {
+        this.backendConectado.set(true);
+        const prodMap: Record<string, number> = {};
+        const costosMap = new Map((res.costos ?? []).map(c => [c.codigo, c]));
+        this.productos.set(
+          res.productos.map(p => {
+            prodMap[p.codigo] = p.id_producto;
+            const c = costosMap.get(p.codigo);
+            return {
+              codigo: p.codigo,
+              nombre: p.nombre,
+              tallas: ['3 meses', '6 meses', '9 meses', '12 meses', 'Talla 2', 'Talla 4'],
+              colores: ['Rosa', 'Celeste', 'Beige', 'Crema', 'Blanco'],
+              tallaPorDefecto: p.talla || '6 meses',
+              colorPorDefecto: p.color || 'Rosa',
+              stock: p.stock_actual ?? 0,
+              stockMinimo: p.stock_minimo ?? 5,
+              precioUnidad: Number(c?.precio1 ?? p.precio_venta ?? 0),
+              precioMayor: Number(c?.precio3 ?? p.precio_venta ?? 0),
+              precioDocena: Number(c?.precio2 ?? p.precio_venta ?? 0)
+            };
+          })
+        );
+        this.productoIdMap.set(prodMap);
+      }
+
+      if (res.costos?.length) {
+        this.costosPrecios.set(
+          res.costos.map(c => ({
+            codigo: c.codigo,
+            articulo: c.articulo,
+            tela: Number(c.tela),
+            hilo: Number(c.hilo),
+            taller: Number(c.taller),
+            otros: Number(c.otros),
+            precio1: Number(c.precio1),
+            precio3: Number(c.precio3),
+            precio2: Number(c.precio2)
+          }))
+        );
+      }
+
+      if (res.clientes) {
+        const cliMap: Record<string, number> = {};
+        this.clientes.set(
+          res.clientes.map(c => {
+            const idStr = `CL-${c.id_cliente}`;
+            cliMap[idStr] = c.id_cliente;
+            return {
+              id: idStr,
+              nombre: `${c.nombre}${c.apellido ? ' ' + c.apellido : ''}`.trim(),
+              telefono: c.telefono || '',
+              documento: c.ruc || c.dni || '',
+              negocio: c.nombre_negocio || '',
+              ciudad: c.ciudad || '',
+              agenciaPreferida: 'Shalom',
+              pedidos: c.total_pedidos || 0,
+              comprado: 0,
+              activo: true
+            };
+          })
+        );
+        this.clienteIdMap.set(cliMap);
+      }
+
+      if (res.proveedores) {
+        const provMap: Record<string, number> = {};
+        this.proveedores.set(
+          res.proveedores.map(p => {
+            const idStr = `PR-${p.id_proveedor}`;
+            provMap[p.nombre] = p.id_proveedor;
+            const [mat, precio] = (p.material || '').split('·').map((s: string) => s.trim());
+            return {
+              id: idStr,
+              nombre: p.nombre,
+              ruc: p.ruc || '',
+              material: mat || p.material || '',
+              precioReferencia: precio || 'Por cotizar',
+              contacto: p.apellido || 'Contacto',
+              telefono: p.telefono || '',
+              activo: true
+            };
+          })
+        );
+        this.proveedorIdMap.set(provMap);
+      }
+
+      if (res.cajaAbierta) {
+        this.cajaAbierta.set(true);
+        this.cajaIdActual.set(res.cajaAbierta.id_caja_realizacion);
+        this.montoApertura.set(Number(res.cajaAbierta.monto_inicial ?? 50));
+      }
+
+      if (res.egresos) {
+        this.egresos.set(
+          res.egresos.map(e => ({
+            id: `EG-${e.id_egreso}`,
+            hora: new Date(e.fecha).toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' }),
+            concepto: (e.concepto as TipoEgreso) || 'Otro',
+            detalle: e.detalle,
+            importe: Number(e.importe),
+            pagadoCon: e.pagado_con || 'Efectivo de caja',
+            responsable: e.responsable || 'Naida'
+          }))
+        );
+      }
+
+      if (res.ventas?.length) {
+        this.boletas.set(
+          res.ventas.map(v => {
+            const piezas = (v.detalles ?? []).reduce((s: number, d: any) => s + (d.cantidad_piezas || 0), 0);
+            const dt = new Date(v.fecha_venta);
+            const { nivel } = this.nivelPorCantidad(piezas);
+            return {
+              numero: `B001-${String(124 + v.id_venta).padStart(5, '0')}`,
+              fecha: dt.toLocaleDateString('es-PE'),
+              hora: dt.toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' }),
+              tipoVenta: 'En el momento',
+              nivel,
+              precioEtiqueta: `${nivel} aplicado`,
+              metodoPago: (v.metodo_pago === 'Yape' ? 'Yape' : 'Efectivo') as MetodoPago,
+              estado: 'Emitida',
+              total: Number(v.total),
+              piezas,
+              items: (v.detalles ?? []).map((d: any) => ({
+                codigo: `ID-${d.producto_id}`,
+                nombre: `Producto #${d.producto_id}`,
+                talla: '-',
+                color: '-',
+                cantidad: d.cantidad_piezas,
+                precioUnitario: d.cantidad_piezas ? Number(d.sub_total) / d.cantidad_piezas : 0,
+                subtotal: Number(d.sub_total)
+              }))
+            };
+          })
+        );
+      }
+
+      if (res.lotes?.length) {
+        this.lotes.set(
+          res.lotes.map(l => ({
+            codigo: l.id_lote,
+            producto: `Producto #${l.producto_id}`,
+            productoCodigo: `ID-${l.producto_id}`,
+            piezas: l.cant_piezas_pedidas ?? 0,
+            estado: (l.estado as EstadoLote) || 'Corte',
+            entregaPrevista: l.fecha_recepcion ? new Date(l.fecha_recepcion).toLocaleDateString('es-PE') : '20/11',
+            taller: 'Taller Rosita',
+            responsable: 'Carmen'
+          }))
+        );
+      }
+    });
+  }
+
   readonly productosBajoStock = computed(() =>
     this.productos().filter(p => p.stock <= p.stockMinimo)
   );
 
   readonly ventasHoyTotal = computed(() =>
-    this.boletas()
-      .filter(b => b.fecha === '16/11/2026')
-      .reduce((acc, b) => acc + b.total, 0) + 198 // base muestra del día (12 ventas = S/ 531.00)
+    this.boletas().reduce((acc, b) => acc + b.total, 0)
   );
 
   readonly egresosHoyTotal = computed(() =>
@@ -625,7 +435,7 @@ export class DnaidaStoreService {
     const piezas = items.reduce((sum, i) => sum + i.cantidad, 0);
     const total = items.reduce((sum, i) => sum + i.subtotal, 0);
     const { nivel } = this.nivelPorCantidad(piezas);
-    const numero = `B001-00${129 + this.boletas().length}`;
+    const numero = `B001-${String(129 + this.boletas().length).padStart(5, '0')}`;
     const ahora = new Date();
     const hora = `${String(ahora.getHours()).padStart(2, '0')}:${String(ahora.getMinutes()).padStart(2, '0')}`;
     const precioN = nivel === 'Docena' ? 'Precio 2' : nivel === 'Por mayor' ? 'Precio 3' : 'Precio 1';
@@ -646,6 +456,28 @@ export class DnaidaStoreService {
 
     this.boletas.update(list => [nueva, ...list]);
     this.descontarStockPorVenta(items, numero);
+
+    const idMap = this.productoIdMap();
+    const detalles = items
+      .filter(i => idMap[i.codigo])
+      .map(i => ({
+        producto_id: idMap[i.codigo],
+        cantidad_piezas: i.cantidad,
+        precio_unitario: i.precioUnitario
+      }));
+
+    if (detalles.length) {
+      this.http
+        .post(`${this.apiUrl}/ventas/`, {
+          metodo_pago: metodoPago,
+          usuario_id: 1,
+          caja_realizacion_id: this.cajaIdActual(),
+          detalles
+        })
+        .pipe(catchError(() => of(null)))
+        .subscribe();
+    }
+
     return nueva;
   }
 
@@ -656,15 +488,7 @@ export class DnaidaStoreService {
         if (!usado) return p;
         const nuevoSaldo = Math.max(0, p.stock - usado);
         this.kardex.update(k => [
-          {
-            id: `K-${Date.now()}-${p.codigo}`,
-            productoCodigo: p.codigo,
-            fecha: '16/11 · Hoy',
-            tipo: 'Salida',
-            cantidadTexto: `−${usado}`,
-            saldo: nuevoSaldo,
-            motivo: `Venta · ${boletaNum}`
-          },
+          { id: `K-${Date.now()}-${p.codigo}`, productoCodigo: p.codigo, fecha: '16/11 · Hoy', tipo: 'Salida', cantidadTexto: `−${usado}`, saldo: nuevoSaldo, motivo: `Venta · ${boletaNum}` },
           ...k
         ]);
         return { ...p, stock: nuevoSaldo };
@@ -674,67 +498,135 @@ export class DnaidaStoreService {
 
   registrarCambio(cambio: Omit<CambioRegistro, 'codigo' | 'fecha'>): CambioRegistro {
     const codigo = `C-000${17 + this.cambios().length}`;
-    const registro: CambioRegistro = {
-      ...cambio,
-      codigo,
-      fecha: '16 de noviembre de 2026 · Hoy'
-    };
+    const registro: CambioRegistro = { ...cambio, codigo, fecha: '16 de noviembre de 2026 · Hoy' };
     this.cambios.update(list => [registro, ...list]);
+
+    const idMap = this.productoIdMap();
+    const devId = idMap[cambio.prendaDevuelta.codigo];
+    const newId = idMap[cambio.prendaEntregada.codigo];
+    if (devId && newId) {
+      this.http
+        .post(`${this.apiUrl}/cambios/`, {
+          venta_id: 1,
+          producto_devuelto_id: devId,
+          producto_nuevo_id: newId,
+          cantidad_devuelta: 1,
+          precio_unit_devuelto: cambio.prendaDevuelta.precioPagado,
+          cantidad_nueva: 1,
+          precio_unit_nuevo: cambio.prendaEntregada.precioVigente,
+          observacion: cambio.nivelConservado,
+          usuario_id: 1
+        })
+        .pipe(catchError(() => of(null)))
+        .subscribe();
+    }
     return registro;
   }
 
   registrarEgreso(egreso: Omit<EgresoCaja, 'id' | 'hora'>): void {
     const ahora = new Date();
     const hora = `${String(ahora.getHours()).padStart(2, '0')}:${String(ahora.getMinutes()).padStart(2, '0')}`;
-    this.egresos.update(list => [
-      { ...egreso, id: `EG-${Date.now()}`, hora },
-      ...list
-    ]);
+    this.egresos.update(list => [{ ...egreso, id: `EG-${Date.now()}`, hora }, ...list]);
+
+    this.http
+      .post(`${this.apiUrl}/caja/egresos`, {
+        caja_realizacion_id: this.cajaIdActual(),
+        usuario_id: 1,
+        concepto: egreso.concepto,
+        detalle: egreso.detalle,
+        importe: egreso.importe,
+        pagado_con: egreso.pagadoCon,
+        responsable: egreso.responsable
+      })
+      .pipe(catchError(() => of(null)))
+      .subscribe();
   }
 
   guardarCliente(cliente: Omit<Cliente, 'id' | 'pedidos' | 'comprado' | 'activo'>, editId?: string): void {
+    const partes = cliente.nombre.trim().split(/\s+/);
+    const nombre = partes[0] || cliente.nombre;
+    const apellido = partes.slice(1).join(' ');
+    const payload = {
+      nombre,
+      apellido,
+      telefono: cliente.telefono,
+      dni: cliente.documento.length <= 8 ? cliente.documento : undefined,
+      ruc: cliente.documento.length > 8 ? cliente.documento : undefined,
+      ciudad: cliente.ciudad,
+      nombre_negocio: cliente.negocio
+    };
+
     if (editId) {
-      this.clientes.update(list =>
-        list.map(c => (c.id === editId ? { ...c, ...cliente } : c))
-      );
+      this.clientes.update(list => list.map(c => (c.id === editId ? { ...c, ...cliente } : c)));
+      const numId = this.clienteIdMap()[editId];
+      if (numId) {
+        this.http.put(`${this.apiUrl}/clientes/${numId}`, payload).pipe(catchError(() => of(null))).subscribe();
+      }
       return;
     }
-    this.clientes.update(list => [
-      { ...cliente, id: `CL-${Date.now()}`, pedidos: 0, comprado: 0, activo: true },
-      ...list
-    ]);
+
+    const tempId = `CL-${Date.now()}`;
+    this.clientes.update(list => [{ ...cliente, id: tempId, pedidos: 0, comprado: 0, activo: true }, ...list]);
+    this.http
+      .post<any>(`${this.apiUrl}/clientes/`, payload)
+      .pipe(catchError(() => of(null)))
+      .subscribe(created => {
+        if (created?.id_cliente) {
+          this.clienteIdMap.update(m => ({ ...m, [tempId]: created.id_cliente }));
+        }
+      });
   }
 
   toggleClienteActivo(id: string): void {
-    this.clientes.update(list =>
-      list.map(c => (c.id === id ? { ...c, activo: !c.activo } : c))
-    );
+    this.clientes.update(list => list.map(c => (c.id === id ? { ...c, activo: !c.activo } : c)));
   }
 
   guardarProveedor(prov: Omit<Proveedor, 'id' | 'activo'>, editId?: string): void {
+    const payload = {
+      nombre: prov.nombre,
+      apellido: prov.contacto,
+      ruc: prov.ruc || undefined,
+      telefono: prov.telefono,
+      material: `${prov.material} · ${prov.precioReferencia}`
+    };
+
     if (editId) {
-      this.proveedores.update(list =>
-        list.map(p => (p.id === editId ? { ...p, ...prov } : p))
-      );
+      this.proveedores.update(list => list.map(p => (p.id === editId ? { ...p, ...prov } : p)));
+      const numId = this.proveedorIdMap()[prov.nombre];
+      if (numId) {
+        this.http.put(`${this.apiUrl}/proveedores/${numId}`, payload).pipe(catchError(() => of(null))).subscribe();
+      }
       return;
     }
-    this.proveedores.update(list => [
-      { ...prov, id: `PR-${Date.now()}`, activo: true },
-      ...list
-    ]);
+
+    this.proveedores.update(list => [{ ...prov, id: `PR-${Date.now()}`, activo: true }, ...list]);
+    this.http
+      .post<any>(`${this.apiUrl}/proveedores/`, payload)
+      .pipe(catchError(() => of(null)))
+      .subscribe(created => {
+        if (created?.id_proveedor) {
+          this.proveedorIdMap.update(m => ({ ...m, [prov.nombre]: created.id_proveedor }));
+        }
+      });
   }
 
   toggleProveedorActivo(id: string): void {
-    this.proveedores.update(list =>
-      list.map(p => (p.id === id ? { ...p, activo: !p.activo } : p))
-    );
+    this.proveedores.update(list => list.map(p => (p.id === id ? { ...p, activo: !p.activo } : p)));
   }
 
   registrarCompra(compra: Omit<CompraMaterial, 'id' | 'fecha'>): void {
-    this.compras.update(list => [
-      { ...compra, id: `CM-${Date.now()}`, fecha: '16/11/2026' },
-      ...list
-    ]);
+    this.compras.update(list => [{ ...compra, id: `CM-${Date.now()}`, fecha: '16/11/2026' }, ...list]);
+    const provId = this.proveedorIdMap()[compra.proveedor] ?? 1;
+    this.http
+      .post(`${this.apiUrl}/compras/`, {
+        usuario_id: 1,
+        caja_realizacion_id: this.cajaIdActual(),
+        cant_recibidas: compra.cantidad,
+        cant_devueltas: 0,
+        detalles: [{ insumos_id: 1, proveedor_id: provId, cant_por_insumo: compra.cantidad }]
+      })
+      .pipe(catchError(() => of(null)))
+      .subscribe();
   }
 
   guardarPedidoProvincia(pedido: Omit<PedidoProvincia, 'id' | 'fechaCreacion' | 'seguimiento'>, editId?: string): PedidoProvincia {
@@ -754,9 +646,7 @@ export class DnaidaStoreService {
       ...pedido,
       id,
       fechaCreacion: '16/11/2026',
-      seguimiento: [
-        { estado: pedido.estado, fecha: '16/11 · Hoy', detalle: 'Pedido registrado' }
-      ]
+      seguimiento: [{ estado: pedido.estado, fecha: '16/11 · Hoy', detalle: 'Pedido registrado' }]
     };
     this.pedidosProvincia.update(list => [nuevo, ...list]);
     return nuevo;
@@ -766,11 +656,7 @@ export class DnaidaStoreService {
     this.pedidosProvincia.update(list =>
       list.map(p =>
         p.id === id
-          ? {
-              ...p,
-              estado,
-              seguimiento: [...p.seguimiento, { estado, fecha, detalle: observacion || 'Estado actualizado' }]
-            }
+          ? { ...p, estado, seguimiento: [...p.seguimiento, { estado, fecha, detalle: observacion || 'Estado actualizado' }] }
           : p
       )
     );
@@ -781,28 +667,50 @@ export class DnaidaStoreService {
   }
 
   actualizarProducto(codigo: string, cambios: Partial<ProductoCatalogo>): void {
-    this.productos.update(list =>
-      list.map(p => (p.codigo === codigo ? { ...p, ...cambios } : p))
-    );
+    this.productos.update(list => list.map(p => (p.codigo === codigo ? { ...p, ...cambios } : p)));
+    const numId = this.productoIdMap()[codigo];
+    if (numId) {
+      this.http
+        .put(`${this.apiUrl}/productos/${numId}`, {
+          nombre: cambios.nombre,
+          talla: cambios.tallaPorDefecto,
+          color: cambios.colorPorDefecto,
+          stock_minimo: cambios.stockMinimo,
+          precio_venta: cambios.precioUnidad
+        })
+        .pipe(catchError(() => of(null)))
+        .subscribe();
+    }
   }
 
   actualizarEstructuraCosto(codigo: string, datos: Partial<EstructuraCosto>): void {
-    this.costosPrecios.update(list =>
-      list.map(c => (c.codigo === codigo ? { ...c, ...datos } : c))
-    );
+    this.costosPrecios.update(list => list.map(c => (c.codigo === codigo ? { ...c, ...datos } : c)));
+    this.http.put(`${this.apiUrl}/costos/${codigo}`, datos).pipe(catchError(() => of(null))).subscribe();
   }
 
   crearLote(lote: Omit<LoteProduccion, 'codigo'>): LoteProduccion {
     const codigo = `L-0${35 + this.lotes().length}`;
     const nuevo = { ...lote, codigo };
     this.lotes.update(list => [nuevo, ...list]);
+
+    const prodId = this.productoIdMap()[lote.productoCodigo];
+    if (prodId) {
+      this.http
+        .post<any>(`${this.apiUrl}/produccion/lotes`, {
+          producto_id: prodId,
+          taller_id: 1,
+          cant_piezas_pedidas: lote.piezas,
+          estado: lote.estado
+        })
+        .pipe(catchError(() => of(null)))
+        .subscribe();
+    }
     return nuevo;
   }
 
   actualizarEstadoLote(codigo: string, estado: EstadoLote): void {
-    this.lotes.update(list =>
-      list.map(l => (l.codigo === codigo ? { ...l, estado } : l))
-    );
+    this.lotes.update(list => list.map(l => (l.codigo === codigo ? { ...l, estado } : l)));
+    this.http.put(`${this.apiUrl}/produccion/lotes/${codigo}/estado`, { estado }).pipe(catchError(() => of(null))).subscribe();
   }
 
   recibirLote(codigo: string, cantidadBuena: number, fecha: string): void {
@@ -815,20 +723,63 @@ export class DnaidaStoreService {
           if (p.codigo !== lote.productoCodigo) return p;
           const nuevoSaldo = p.stock + cantidadBuena;
           this.kardex.update(k => [
-            {
-              id: `K-${Date.now()}`,
-              productoCodigo: p.codigo,
-              fecha,
-              tipo: 'Entrada',
-              cantidadTexto: `+${cantidadBuena}`,
-              saldo: nuevoSaldo,
-              motivo: `Entrega · ${lote.taller} (lote ${lote.codigo})`
-            },
+            { id: `K-${Date.now()}`, productoCodigo: p.codigo, fecha, tipo: 'Entrada', cantidadTexto: `+${cantidadBuena}`, saldo: nuevoSaldo, motivo: `Entrega · ${lote.taller} (lote ${lote.codigo})` },
             ...k
           ]);
           return { ...p, stock: nuevoSaldo };
         })
       );
     }
+    this.http
+      .post(`${this.apiUrl}/produccion/lotes/${codigo}/recepcion`, {
+        cantidad_recibida: cantidadBuena,
+        prendas_observadas: 0,
+        usuario_id: 1
+      })
+      .pipe(catchError(() => of(null)))
+      .subscribe();
+  }
+
+  abrirCaja(montoInicial: number, observacion: string): void {
+    this.montoApertura.set(montoInicial);
+    this.observacionApertura.set(observacion);
+    this.cajaAbierta.set(true);
+    this.http
+      .post<any>(`${this.apiUrl}/caja/abrir`, {
+        usuario_id: 1,
+        monto_inicial: montoInicial
+      })
+      .pipe(catchError(() => of(null)))
+      .subscribe(res => {
+        if (res?.id_caja_realizacion) {
+          this.cajaIdActual.set(res.id_caja_realizacion);
+        }
+      });
+  }
+
+  cerrarCaja(efectivoContado: number, yapeContado: number, motivoDiferencia?: string): void {
+    this.cajaAbierta.set(false);
+    this.http
+      .put(`${this.apiUrl}/caja/${this.cajaIdActual()}/cerrar`, {
+        efectivo_contado: efectivoContado,
+        yape_contado: yapeContado,
+        motivo_diferencia: motivoDiferencia || null,
+        detalles_denominacion: []
+      })
+      .pipe(catchError(() => of(null)))
+      .subscribe();
+  }
+
+  iniciarSesion(usuario: string, password: string): void {
+    const nombreFormateado = usuario.charAt(0).toUpperCase() + usuario.slice(1);
+    this.usuarioActual.set(nombreFormateado);
+    this.http
+      .post<any>(`${this.apiUrl}/auth/login`, { usuario, password })
+      .pipe(catchError(() => of(null)))
+      .subscribe(res => {
+        if (res?.nombre) {
+          this.usuarioActual.set(res.nombre);
+        }
+      });
   }
 }

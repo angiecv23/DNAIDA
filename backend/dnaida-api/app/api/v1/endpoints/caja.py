@@ -84,3 +84,56 @@ def cerrar_caja(id_caja: int, cierre: CajaCierreUpdate, db: Session = Depends(ge
     db.commit()
     db.refresh(caja)
     return caja
+
+
+from pydantic import BaseModel
+from decimal import Decimal
+from datetime import datetime
+from typing import Optional
+from app.models.models import EgresoCaja
+
+class EgresoCreate(BaseModel):
+    caja_realizacion_id: Optional[int] = None
+    usuario_id: Optional[int] = 1
+    concepto: str
+    detalle: str
+    importe: Decimal
+    pagado_con: str = "Efectivo de caja"
+    responsable: str = "Naida"
+
+class EgresoResponse(EgresoCreate):
+    id_egreso: int
+    fecha: datetime
+
+    class Config:
+        from_attributes = True
+
+@router.get("/denominaciones")
+def listar_denominaciones(db: Session = Depends(get_db)):
+    return db.query(TipoDinero).order_by(TipoDinero.valor.desc()).all()
+
+@router.get("/egresos", response_model=List[EgresoResponse])
+def listar_egresos(db: Session = Depends(get_db)):
+    return db.query(EgresoCaja).order_by(EgresoCaja.id_egreso.desc()).all()
+
+@router.post("/egresos", response_model=EgresoResponse, status_code=201)
+def registrar_egreso(datos: EgresoCreate, db: Session = Depends(get_db)):
+    caja = db.query(CajaRealizacion).filter(CajaRealizacion.estado == "ABIERTA").first()
+    caja_id = datos.caja_realizacion_id or (caja.id_caja_realizacion if caja else None)
+
+    if caja and "efectivo" in datos.pagado_con.lower():
+        caja.efectivo_esperado = (caja.efectivo_esperado or 0) - datos.importe
+
+    nuevo = EgresoCaja(
+        caja_realizacion_id=caja_id,
+        usuario_id=datos.usuario_id,
+        concepto=datos.concepto,
+        detalle=datos.detalle,
+        importe=datos.importe,
+        pagado_con=datos.pagado_con,
+        responsable=datos.responsable
+    )
+    db.add(nuevo)
+    db.commit()
+    db.refresh(nuevo)
+    return nuevo

@@ -207,3 +207,29 @@ class InsumosPorLote(Base):
     cant_piezas_esperadas = Column(Integer)
     fecha_pedido = Column(DateTime, default=func.now())
     taller_id = Column(Integer, ForeignKey("taller.id_taller"))
+
+
+# 7. EGRESOS DE CAJA Y ESTRUCTURA DE COSTOS
+class EgresoCaja(Base):
+    __tablename__ = "egreso_caja"
+    id_egreso = Column(Integer, primary_key=True, index=True)
+    caja_realizacion_id = Column(Integer, ForeignKey("caja_realizacion.id_caja_realizacion"), nullable=True)
+    usuario_id = Column(Integer, ForeignKey("usuario.id_usuario"), nullable=True)
+    fecha = Column(DateTime, default=func.now())
+    concepto = Column(String(45), nullable=False)
+    detalle = Column(String(255), nullable=False)
+    importe = Column(Numeric(10, 2), nullable=False)
+    pagado_con = Column(String(60), default="Efectivo de caja")
+    responsable = Column(String(100), default="Naida")
+
+class EstructuraCosto(Base):
+    __tablename__ = "estructura_costo"
+    codigo = Column(String(45), primary_key=True, index=True)
+    articulo = Column(String(100), nullable=False)
+    tela = Column(Numeric(10, 2), default=0)
+    hilo = Column(Numeric(10, 2), default=0)
+    taller = Column(Numeric(10, 2), default=0)
+    otros = Column(Numeric(10, 2), default=0)
+    precio1 = Column(Numeric(10, 2), default=0)
+    precio3 = Column(Numeric(10, 2), default=0)
+    precio2 = Column(Numeric(10, 2), default=0)

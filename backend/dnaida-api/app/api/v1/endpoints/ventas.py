@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 from typing import List
 from decimal import Decimal
 from app.core.database import get_db
-from app.models.models import Venta, DetalleVenta, Producto, CajaRealizacion
+from app.models.models import Venta, DetalleVenta, Producto, CajaRealizacion, AjusteInventario
 from app.schemas.venta import VentaCreate, VentaResponse, DetalleVentaResponse
 
 router = APIRouter()
@@ -22,7 +22,7 @@ def registrar_venta(venta_in: VentaCreate, db: Session = Depends(get_db)):
         producto = db.query(Producto).filter(Producto.id_producto == item.producto_id).first()
         if not producto:
             raise HTTPException(status_code=404, detail=f"Producto ID {item.producto_id} no encontrado")
-        
+
         if item.cantidad_piezas <= 0:
             raise HTTPException(status_code=400, detail="La cantidad debe ser mayor a 0")
 
@@ -32,7 +32,8 @@ def registrar_venta(venta_in: VentaCreate, db: Session = Depends(get_db)):
                 detail=f"Stock insuficiente para '{producto.nombre}'. Disponible: {producto.stock_actual}"
             )
 
-        sub_total = producto.precio_venta * item.cantidad_piezas
+        precio_aplicado = item.precio_unitario if item.precio_unitario is not None else producto.precio_venta
+        sub_total = precio_aplicado * item.cantidad_piezas
         total_venta += sub_total
 
         # Descontar stock automáticamente
@@ -53,7 +54,7 @@ def registrar_venta(venta_in: VentaCreate, db: Session = Depends(get_db)):
             raise HTTPException(status_code=404, detail="Caja no encontrada")
         if caja.estado != "ABIERTA":
             raise HTTPException(status_code=400, detail="La caja seleccionada está cerrada")
-        
+
         if venta_in.metodo_pago.lower() == "efectivo":
             caja.efectivo_esperado += total_venta
         elif venta_in.metodo_pago.lower() == "yape":
@@ -67,9 +68,9 @@ def registrar_venta(venta_in: VentaCreate, db: Session = Depends(get_db)):
         caja_realizacion_id=venta_in.caja_realizacion_id
     )
     db.add(nueva_venta)
-    db.flush()  # Obtiene el id_venta generado sin cerrar la transacción
+    db.flush()
 
-    # Guardar los detalles
+    # Guardar los detalles y registrar en Kárdex
     detalles_creados = []
     for det in detalles_a_guardar:
         nuevo_detalle = DetalleVenta(
@@ -79,6 +80,14 @@ def registrar_venta(venta_in: VentaCreate, db: Session = Depends(get_db)):
             sub_total=det["sub_total"]
         )
         db.add(nuevo_detalle)
+        db.add(AjusteInventario(
+            producto_id=det["producto_id"],
+            usuario_id=venta_in.usuario_id,
+            caja_realizacion_id=venta_in.caja_realizacion_id,
+            tipo_movimiento="SALIDA",
+            cantidad=det["cantidad_piezas"],
+            motivo=f"Venta · V-{nueva_venta.id_venta}"
+        ))
         detalles_creados.append(nuevo_detalle)
 
     db.commit()
@@ -103,7 +112,7 @@ def registrar_venta(venta_in: VentaCreate, db: Session = Depends(get_db)):
 # 2. Listar todas las ventas con sus detalles
 @router.get("/", response_model=List[VentaResponse])
 def listar_ventas(db: Session = Depends(get_db)):
-    ventas = db.query(Venta).all()
+    ventas = db.query(Venta).order_by(Venta.id_venta.desc()).all()
     resultado = []
     for v in ventas:
         detalles = db.query(DetalleVenta).filter(DetalleVenta.venta_id == v.id_venta).all()
@@ -132,7 +141,7 @@ def obtener_venta(id_venta: int, db: Session = Depends(get_db)):
     venta = db.query(Venta).filter(Venta.id_venta == id_venta).first()
     if not venta:
         raise HTTPException(status_code=404, detail="Venta no encontrada")
-    
+
     detalles = db.query(DetalleVenta).filter(DetalleVenta.venta_id == id_venta).all()
     return VentaResponse(
         id_venta=venta.id_venta,
