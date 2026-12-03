@@ -1,0 +1,17 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.costo-col {
+  background: var(--color-background);
+}
+
+.util-col {
+  color: var(--color-success);
+}

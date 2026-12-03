@@ -1,4 +1,3 @@
-
 import { Component, Input, OnChanges, SimpleChanges } from '@angular/core';
 import { Pagination } from '../pagination/pagination';
 
@@ -16,7 +15,7 @@ export interface TableColumn {
 })
 export class Table implements OnChanges {
   @Input() columns: TableColumn[] = [];
-  @Input() rows: Record<string, string | number>[] = [];
+  @Input() rows: Record<string, string | number | null | undefined>[] = [];
   @Input() emptyMessage = 'No hay registros disponibles';
   @Input() pageSize = 5;
 
@@ -26,7 +25,7 @@ export class Table implements OnChanges {
     return Math.max(1, Math.ceil(this.rows.length / this.pageSize));
   }
 
-  get visibleRows(): Record<string, string | number>[] {
+  get visibleRows(): Record<string, string | number | null | undefined>[] {
     const start = (this.currentPage - 1) * this.pageSize;
     return this.rows.slice(start, start + this.pageSize);
   }

@@ -1,1 +1,310 @@
-<p>cambios works!</p>
+<div class="dna-page">
+  <div>
+    <p class="dna-overline">CAMBIOS DE MERCADERÍA</p>
+    <app-page-header
+      [title]="paso() === 1 ? 'Primero, encontremos la boleta.' : paso() === 2 ? 'Elige qué prenda vamos a cambiar.' : 'Cambio confirmado. Todo en orden.'"
+      [showDivider]="false">
+      @if (paso() > 1) {
+        <button type="button" class="dna-btn dna-btn-secondary" (click)="paso.set(paso() === 3 ? 2 : 1)">
+          ← Atrás
+        </button>
+      }
+    </app-page-header>
+  </div>
+
+  <!-- INDICADOR DE PASOS -->
+  <div class="steps-row">
+    <div class="step-pill" [class.active]="paso() === 1" [class.done]="paso() > 1">
+      {{ paso() > 1 ? '✓ Buscar boleta' : '1 · Buscar boleta' }}
+    </div>
+    <div class="step-pill" [class.active]="paso() === 2" [class.done]="paso() > 2">
+      {{ paso() > 2 ? '✓ Registrar cambio' : '2 · Registrar cambio' }}
+    </div>
+    <div class="step-pill" [class.active]="paso() === 3">
+      3 · Confirmación
+    </div>
+  </div>
+
+  <!-- PASO 1: BUSCAR BOLETA -->
+  @if (paso() === 1) {
+    <section class="dna-columns">
+      <div class="dna-col-stack">
+        <article class="dna-card">
+          <div class="search-row">
+            <div class="dna-field">
+              <label for="cambio-boleta">Número de boleta</label>
+              <input
+                id="cambio-boleta"
+                type="text"
+                [ngModel]="numeroBusqueda()"
+                (ngModelChange)="numeroBusqueda.set($event)"
+                placeholder="B001-00128"
+              />
+            </div>
+            <button type="button" class="dna-btn dna-btn-primary" (click)="buscarBoleta()">
+              Buscar
+            </button>
+          </div>
+          <p class="dna-muted">Lo encuentras en la parte superior del comprobante.</p>
+        </article>
+
+        @if (errorBusqueda()) {
+          <div class="dna-feedback dna-feedback-error">{{ errorBusqueda() }}</div>
+        }
+
+        @if (boletaEncontrada(); as boleta) {
+          <article class="dna-card" [class.dna-card-success]="!fueraDePlazo()" [class.dna-card-danger]="fueraDePlazo()">
+            <div>
+              @if (!fueraDePlazo()) {
+                <app-badge variant="success">✓ Boleta encontrada · Dentro del plazo</app-badge>
+              } @else {
+                <app-badge variant="danger">! Boleta fuera de plazo</app-badge>
+              }
+            </div>
+
+            <div class="dna-form-row">
+              <div>
+                <span class="dna-muted">Boleta</span>
+                <p><strong>{{ boleta.numero }}</strong></p>
+              </div>
+              <div>
+                <span class="dna-muted">Fecha de emisión</span>
+                <p><strong>{{ boleta.fecha }} · {{ boleta.hora }}</strong></p>
+              </div>
+              <div>
+                <span class="dna-muted">Nivel original</span>
+                <p><strong>{{ boleta.nivel }}</strong></p>
+              </div>
+              <div>
+                <span class="dna-muted">Total pagado</span>
+                <p><strong>S/ {{ boleta.total.toFixed(2) }} · {{ boleta.metodoPago }}</strong></p>
+              </div>
+            </div>
+
+            <div class="dna-summary-soft">
+              <span class="dna-muted">Puedes registrar el cambio hasta</span>
+              <strong style="font-size: 20px;">{{ fueraDePlazo() ? '08/11/2026 (Vencida)' : '23/11/2026' }}</strong>
+            </div>
+
+            <p class="dna-muted">{{ boleta.piezas }} prendas registradas en la venta original.</p>
+
+            @if (!fueraDePlazo()) {
+              <button type="button" class="dna-btn dna-btn-primary dna-btn-full" (click)="irAPaso2()">
+                Continuar con el cambio →
+              </button>
+            }
+          </article>
+        }
+      </div>
+
+      <aside class="dna-col-stack">
+        <article class="dna-card">
+          <h2>Antes de continuar</h2>
+          <p>• Plazo máximo: 7 días desde la fecha de la boleta.</p>
+          <p>• La boleta conserva el precio pagado y el nivel de venta original.</p>
+          <p>• El cambio puede ser por talla, color u otro modelo.</p>
+          <p>• No se devuelve el dinero total de la venta.</p>
+        </article>
+
+        <article class="dna-card dna-card-danger">
+          <p class="dna-overline">SI LA BOLETA ESTÁ FUERA DE PLAZO</p>
+          <strong style="color: var(--color-danger);">! No se puede registrar el cambio</strong>
+          <p class="dna-muted">
+            Ejemplo: B001-00098 · Emitida el 01/11/2026 · Venció el 08/11/2026.
+          </p>
+        </article>
+      </aside>
+    </section>
+  }
+
+  <!-- PASO 2: REGISTRAR CAMBIO -->
+  @if (paso() === 2 && boletaEncontrada(); as boleta) {
+    <article class="dna-card boleta-bar">
+      <strong>{{ boleta.numero }} · {{ boleta.fecha }}</strong>
+      <span class="dna-muted">{{ boleta.nivel }}</span>
+      <app-badge variant="success">✓ Dentro del plazo · Hasta 23/11/2026</app-badge>
+    </article>
+
+    <section class="dna-columns">
+      <div class="dna-col-stack">
+        <article class="dna-card">
+          <h2>1. Selecciona la prenda a devolver</h2>
+
+          @for (item of boleta.items; track $index) {
+            <label class="radio-option" [class.selected]="indicePrendaDevuelta() === $index">
+              <input
+                type="radio"
+                name="prendaDevuelta"
+                [checked]="indicePrendaDevuelta() === $index"
+                (change)="indicePrendaDevuelta.set($index)"
+              />
+              <div>
+                <strong>{{ item.nombre }} · {{ item.codigo }}</strong>
+                <p class="dna-muted">{{ item.talla }} · {{ item.color }} · pagado S/ {{ item.precioUnitario.toFixed(2) }}</p>
+              </div>
+            </label>
+          }
+
+          @if (prendaDevueltaActual(); as dev) {
+            <p><strong>Se reconoce S/ {{ dev.precioUnitario.toFixed(2) }} · precio pagado en la boleta original.</strong></p>
+          }
+        </article>
+
+        <article class="dna-card">
+          <h2>2. Elige la nueva prenda</h2>
+
+          <div class="dna-form-row">
+            <div class="dna-field">
+              <label for="cambio-nuevo-prod">Producto</label>
+              <select
+                id="cambio-nuevo-prod"
+                [ngModel]="nuevoProductoCodigo()"
+                (ngModelChange)="seleccionarNuevoProducto($event)">
+                @for (p of store.productos(); track p.codigo) {
+                  <option [value]="p.codigo">{{ p.nombre }} · {{ p.codigo }}</option>
+                }
+              </select>
+            </div>
+            <div class="dna-field">
+              <label for="cambio-talla">Talla</label>
+              <select id="cambio-talla" [ngModel]="nuevaTalla()" (ngModelChange)="nuevaTalla.set($event)">
+                @for (t of productoNuevoActual().tallas; track t) {
+                  <option [value]="t">{{ t }}</option>
+                }
+              </select>
+            </div>
+            <div class="dna-field">
+              <label for="cambio-color">Color</label>
+              <select id="cambio-color" [ngModel]="nuevoColor()" (ngModelChange)="nuevoColor.set($event)">
+                @for (c of productoNuevoActual().colores; track c) {
+                  <option [value]="c">{{ c }}</option>
+                }
+              </select>
+            </div>
+          </div>
+
+          <p class="dna-muted">
+            Stock disponible: {{ productoNuevoActual().stock }} uds. · Precio vigente {{ boleta.nivel }}: S/ {{ precioVigenteNuevaPrenda().toFixed(2) }}
+          </p>
+        </article>
+      </div>
+
+      <aside class="dna-card">
+        <h2>3. Revisa la diferencia</h2>
+
+        <div class="dna-summary-box">
+          <span class="dna-overline">{{ boleta.nivel.toUpperCase() }}</span>
+          <p class="dna-muted">Se mantiene el nivel de la venta original, aunque cambie una sola prenda.</p>
+        </div>
+
+        <div class="dna-line">
+          <span>Nueva prenda · precio vigente</span>
+          <span>S/ {{ precioVigenteNuevaPrenda().toFixed(2) }}</span>
+        </div>
+
+        @if (prendaDevueltaActual(); as dev) {
+          <div class="dna-line">
+            <span>Prenda devuelta · precio pagado</span>
+            <span>− S/ {{ dev.precioUnitario.toFixed(2) }}</span>
+          </div>
+        }
+
+        <div class="dna-summary-soft">
+          <span class="dna-muted">{{ diferencia() >= 0 ? 'Cliente paga' : 'Vale de compra a favor' }}</span>
+          <strong style="font-size: 30px;">S/ {{ (diferencia() >= 0 ? diferencia() : -diferencia()).toFixed(2) }}</strong>
+          <span class="dna-muted">
+            {{ diferencia() > 0 ? 'Comprobante: boleta por diferencia' : diferencia() === 0 ? 'Cambio parejo sin diferencia' : 'Se emite vale de compra (no se devuelve efectivo)' }}
+          </span>
+        </div>
+
+        @if (prendaDevueltaActual(); as dev) {
+          <p style="font-size: 13px;">
+            <strong>Al confirmar: +1 {{ dev.nombre }} · {{ dev.talla }} · {{ dev.color }} / −1 {{ productoNuevoActual().nombre }} · {{ nuevaTalla() }} · {{ nuevoColor() }}</strong>
+          </p>
+        }
+
+        <button type="button" class="dna-btn dna-btn-primary dna-btn-full" (click)="confirmarCambio()">
+          Confirmar cambio
+        </button>
+      </aside>
+    </section>
+  }
+
+  <!-- PASO 3: CAMBIO CONFIRMADO -->
+  @if (paso() === 3 && ultimoCambio(); as cambio) {
+    <section class="dna-columns">
+      <article class="dna-card">
+        <div class="boleta-bar">
+          <div>
+            <h2>Resumen del cambio · {{ cambio.codigo }}</h2>
+            <p class="dna-muted">{{ cambio.fecha }}</p>
+          </div>
+          <a [routerLink]="['/ventas/boleta', cambio.boletaOriginal]" class="dna-text-link">
+            Ver boleta original {{ cambio.boletaOriginal }} ↗
+          </a>
+        </div>
+
+        <div class="dna-columns-equal">
+          <div class="dna-summary-soft">
+            <span class="dna-overline">PRENDA DEVUELTA</span>
+            <strong>{{ cambio.prendaDevuelta.nombre }} · {{ cambio.prendaDevuelta.codigo }}</strong>
+            <span class="dna-muted">1 prenda · {{ cambio.prendaDevuelta.talla }} · {{ cambio.prendaDevuelta.color }}</span>
+            <span>Precio pagado S/ {{ cambio.prendaDevuelta.precioPagado.toFixed(2) }}</span>
+            <div><app-badge variant="success">+1 unidad devuelta al stock</app-badge></div>
+          </div>
+
+          <div class="dna-summary-soft">
+            <span class="dna-overline">PRENDA ENTREGADA</span>
+            <strong>{{ cambio.prendaEntregada.nombre }} · {{ cambio.prendaEntregada.codigo }}</strong>
+            <span class="dna-muted">1 prenda · {{ cambio.prendaEntregada.talla }} · {{ cambio.prendaEntregada.color }}</span>
+            <span>Precio vigente S/ {{ cambio.prendaEntregada.precioVigente.toFixed(2) }}</span>
+            <div><app-badge variant="warning">−1 unidad descontada del stock</app-badge></div>
+          </div>
+        </div>
+
+        <p>
+          Nivel conservado: {{ cambio.nivelConservado }}. Las otras prendas de la boleta original no cambian.
+        </p>
+      </article>
+
+      <aside class="dna-card">
+        <span class="dna-muted">Comprobante a emitir</span>
+        <h2>{{ cambio.diferencia > 0 ? 'Boleta por diferencia' : cambio.diferencia === 0 ? 'Cambio sin costo' : 'Vale de compra' }}</h2>
+
+        <div class="dna-line">
+          <span>Nueva prenda</span>
+          <span>S/ {{ cambio.prendaEntregada.precioVigente.toFixed(2) }}</span>
+        </div>
+        <div class="dna-line">
+          <span>Prenda devuelta</span>
+          <span>− S/ {{ cambio.prendaDevuelta.precioPagado.toFixed(2) }}</span>
+        </div>
+        <div class="dna-line">
+          <strong>Diferencia</strong>
+          <strong>S/ {{ cambio.diferencia.toFixed(2) }}</strong>
+        </div>
+
+        <div class="dna-summary-box">
+          <strong style="font-size: 20px;">
+            {{ cambio.diferencia >= 0 ? 'Cliente paga S/ ' + cambio.diferencia.toFixed(2) : 'Vale a favor S/ ' + (-cambio.diferencia).toFixed(2) }}
+          </strong>
+          <span class="dna-muted">{{ cobroEmitido() ? 'Comprobante confirmado' : 'Pendiente de cobro y emisión' }}</span>
+        </div>
+
+        <button type="button" class="dna-btn dna-btn-primary dna-btn-full" (click)="cobrarDiferencia()">
+          {{ cambio.diferencia > 0 ? 'Cobrar y emitir boleta' : 'Emitir constancia de cambio' }}
+        </button>
+
+        @if (cobroEmitido()) {
+          <div class="dna-feedback">Constancia de cambio emitida correctamente.</div>
+        }
+
+        <p class="dna-muted">
+          La nueva boleta queda vinculada a {{ cambio.boletaOriginal }}. Si el resultado fuera a favor del cliente, corresponde un vale de compra.
+        </p>
+      </aside>
+    </section>
+  }
+
+  <p class="dna-muted">Los importes y comprobantes mostrados son de ejemplo.</p>
+</div>

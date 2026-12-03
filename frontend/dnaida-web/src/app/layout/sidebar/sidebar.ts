@@ -1,5 +1,5 @@
-import { Component } from '@angular/core';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import { Component, inject } from '@angular/core';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 
 import {
   LucideHouse,
@@ -8,7 +8,9 @@ import {
   LucidePackage,
   LucideWallet,
   LucideTruck,
+  LucideUsers,
   LucideShoppingBag,
+  LucideBuilding2,
   LucideTags,
   LucideChartNoAxesCombined,
   LucideSparkles,
@@ -30,7 +32,9 @@ import {
     LucidePackage,
     LucideWallet,
     LucideTruck,
+    LucideUsers,
     LucideShoppingBag,
+    LucideBuilding2,
     LucideTags,
     LucideChartNoAxesCombined,
     LucideSparkles,
@@ -43,6 +47,7 @@ import {
   styleUrl: './sidebar.scss'
 })
 export class Sidebar {
+  private router = inject(Router);
 
   menuItems = [
     { label: 'Inicio', route: '/dashboard', icon: 'house' },
@@ -51,19 +56,22 @@ export class Sidebar {
     { label: 'Inventario', route: '/inventario', icon: 'package' },
     { label: 'Caja', route: '/caja', icon: 'wallet' },
     { label: 'Pedidos a provincia', route: '/pedidos-provinciales', icon: 'truck' },
-    { label: 'Compras y cotizaciones', route: '/compras', icon: 'shopping-bag' },
+    { label: 'Clientes', route: '/clientes', icon: 'users' },
+    { label: 'Compras', route: '/compras', icon: 'shopping-bag' },
+    { label: 'Proveedores', route: '/proveedores', icon: 'building-2' },
     { label: 'Costos y precios', route: '/costos', icon: 'tags' },
     { label: 'Reportes', route: '/reportes', icon: 'chart-no-axes-combined' },
     { label: 'Producción y taller', route: '/produccion', icon: 'settings' },
     { label: 'Asistente IA', route: '/asistente-ia', icon: 'sparkles' }
   ];
 
-  cerrarSesion(): void {
-    console.log('Solicitud de cierre de sesión');
-  }
-
   collapsed = false;
+
   toggleSidebar(): void {
     this.collapsed = !this.collapsed;
+  }
+
+  cerrarSesion(): void {
+    this.router.navigate(['/login']);
   }
 }

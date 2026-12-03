@@ -1,0 +1,22 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.purchase-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.footer-btns {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.best-row {
+  background: var(--color-background);
+}

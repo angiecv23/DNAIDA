@@ -1,1 +1,96 @@
-<p>inventario works!</p>
+<div class="dna-page">
+  <div>
+    <p class="dna-overline">INVENTARIO / PRODUCTOS</p>
+    <app-page-header
+      title="Tus prendas, siempre en orden."
+      description="Consulta el stock automático de los lotes recibidos y las ventas."
+      [showDivider]="false">
+      <a routerLink="/productos" class="dna-btn dna-btn-secondary">Catálogo de productos</a>
+    </app-page-header>
+  </div>
+
+  <section class="dna-kpi-grid-3">
+    <article class="dna-kpi-card">
+      <span class="kpi-label">Productos registrados</span>
+      <strong class="kpi-value">{{ store.productos().length }}</strong>
+      <small class="kpi-hint">Modelos activos en tienda</small>
+    </article>
+
+    <article class="dna-kpi-card">
+      <span class="kpi-label">Stock disponible</span>
+      <strong class="kpi-value">{{ stockTotalPiezas() }} piezas</strong>
+      <small class="kpi-hint">Actualizado en tiempo real</small>
+    </article>
+
+    <article class="dna-kpi-card">
+      <span class="kpi-label">Stock bajo</span>
+      <strong class="kpi-value">{{ store.productosBajoStock().length }} productos</strong>
+      <small class="kpi-hint">Planifica su reposición</small>
+    </article>
+  </section>
+
+  <article class="dna-card">
+    <div class="dna-form-row">
+      <div class="dna-field">
+        <label for="inv-buscar">Buscar producto</label>
+        <input
+          id="inv-buscar"
+          type="text"
+          [ngModel]="busqueda()"
+          (ngModelChange)="busqueda.set($event)"
+          placeholder="Nombre, código o color"
+        />
+      </div>
+
+      <div class="dna-field">
+        <label for="inv-disp">Disponibilidad</label>
+        <select id="inv-disp" [ngModel]="disponibilidad()" (ngModelChange)="disponibilidad.set($event)">
+          <option value="Todos">Todos los productos</option>
+          <option value="Stock bajo">Solo stock bajo</option>
+          <option value="Disponible">Con stock saludable</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="dna-table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>PRODUCTO</th>
+            <th>TALLA / COLOR</th>
+            <th>PRECIO 1</th>
+            <th>STOCK</th>
+            <th>ACCIONES</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (prod of productosFiltrados(); track prod.codigo) {
+            <tr>
+              <td><strong>{{ prod.nombre }} · {{ prod.codigo }}</strong></td>
+              <td>{{ prod.tallaPorDefecto }} · {{ prod.colorPorDefecto }}</td>
+              <td>S/ {{ prod.precioUnidad.toFixed(2) }}</td>
+              <td>
+                <app-badge [variant]="prod.stock <= prod.stockMinimo ? 'danger' : 'success'">
+                  {{ prod.stock }} {{ prod.stock === 1 ? 'pieza' : 'piezas' }}
+                </app-badge>
+              </td>
+              <td>
+                <a [routerLink]="['/inventario/kardex', prod.codigo]" class="dna-btn dna-btn-secondary dna-btn-sm">
+                  Kárdex
+                </a>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="5" class="dna-muted">No se encontraron productos con ese criterio.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <p class="dna-muted">
+      Stock automático: piezas recibidas de los lotes menos piezas vendidas. No se ajusta el stock manualmente. · Datos de ejemplo
+    </p>
+  </article>
+</div>

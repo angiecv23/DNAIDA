@@ -1,89 +1,98 @@
-
-import { Component } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { PageHeader } from '../../shared/components/page-header/page-header';
 import { Table, TableColumn } from '../../shared/components/table/table';
+import { DnaidaStoreService } from '../../core/services/dnaida-store.service';
+
+interface ResumenTarjeta {
+  id: string;
+  etiqueta: string;
+  valor: string;
+  detalle: string;
+}
+
+interface AccionRapida {
+  label: string;
+  route: string;
+  primary?: boolean;
+}
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [
-    RouterLink,
-    PageHeader,
-    Table
-  ],
+  imports: [RouterLink, PageHeader, Table],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.scss'
 })
 export class Dashboard {
+  readonly store = inject(DnaidaStoreService);
 
-  fechaActual = new Intl.DateTimeFormat('es-PE', {
+  readonly fechaActual = new Intl.DateTimeFormat('es-PE', {
     weekday: 'long',
     day: 'numeric',
-    month: 'long',
-    year: 'numeric'
+    month: 'long'
   }).format(new Date());
 
-  ventasDelDia = 'S/ 486.00';
-  efectivo = 'S/ 286.00';
-  yape = 'S/ 200.00';
-  productosStockBajo = 3;
-
-  columnasVentas: TableColumn[] = [
+  readonly columnasVentas: TableColumn[] = [
     { key: 'comprobante', label: 'BOLETA' },
     { key: 'hora', label: 'HORA' },
     { key: 'pago', label: 'PAGO' },
-    { key: 'total', label: 'TOTAL' },
-    { key: 'estado', label: 'ESTADO' }
+    { key: 'total', label: 'TOTAL' }
   ];
 
-  ultimasVentas = [
-    {
-      comprobante: 'B001-00128',
-      hora: '10:32',
-      pago: 'Yape',
-      total: 'S/ 128.00',
-      estado: 'Emitida'
-    },
-    {
-      comprobante: 'B001-00127',
-      hora: '10:05',
-      pago: 'Efectivo',
-      total: 'S/ 65.00',
-      estado: 'Emitida'
-    },
-    {
-      comprobante: 'B001-00126',
-      hora: '09:48',
-      pago: 'Efectivo',
-      total: 'S/ 45.00',
-      estado: 'Emitida'
-    },
-    {
-      comprobante: 'B001-00125',
-      hora: '09:22',
-      pago: 'Yape',
-      total: 'S/ 72.00',
-      estado: 'Emitida'
-    }
+  readonly accionesRapidas: AccionRapida[] = [
+    { label: '+ Nueva venta', route: '/ventas', primary: true },
+    { label: 'Registrar cambio', route: '/cambios' },
+    { label: 'Cerrar caja', route: '/caja' },
+    { label: 'Nuevo pedido a provincia', route: '/pedidos-provinciales/nuevo' },
+    { label: 'Registrar compra', route: '/compras' },
+    { label: 'Registrar egreso', route: '/caja/egreso' }
   ];
 
-  productosBajoStock = [
-    {
-      nombre: 'Conjunto osito',
-      detalle: '12 meses · Beige · 3 uds.'
-    },
-    {
-      nombre: 'Polo arcoíris',
-      detalle: 'Talla 4 · Rosa · 2 uds.'
-    },
-    {
-      nombre: 'Pijama estrellas',
-      detalle: 'Talla 2 · Celeste · 1 ud.'
-    }
-  ];
+  readonly resumenTarjetas = computed<ResumenTarjeta[]>(() => {
+    const enCurso = this.store.pedidosEnCurso();
+    const enviados = enCurso.filter(p => p.estado === 'Enviado').length;
+    const porCobrar = enCurso.filter(p => p.formaPago === 'Contra entrega').length;
+    const stockBajo = this.store.productosBajoStock().length;
+    const ventasHoy = this.store.ventasHoyTotal().toFixed(2);
+    const totalVentas = this.store.boletas().filter(b => b.fecha === '16/11/2026').length + 8;
 
-  volverAtras(): void {
-    window.history.back();
-  }
+    return [
+      {
+        id: 'ventas',
+        etiqueta: 'Ventas de hoy',
+        valor: `S/ ${ventasHoy}`,
+        detalle: `${totalVentas} ventas registradas`
+      },
+      {
+        id: 'provincia',
+        etiqueta: 'Pedidos a provincia en curso',
+        valor: `${enCurso.length} pedidos`,
+        detalle: `${enviados} enviado · ${porCobrar} por cobrar en agencia`
+      },
+      {
+        id: 'stock',
+        etiqueta: 'Stock bajo',
+        valor: `${stockBajo} productos`,
+        detalle: 'Planifica su reposición'
+      }
+    ];
+  });
+
+  readonly ultimasVentas = computed(() =>
+    this.store.boletas().slice(0, 5).map(b => ({
+      comprobante: b.numero,
+      hora: b.hora,
+      pago: b.metodoPago,
+      total: `S/ ${b.total.toFixed(2)}`
+    }))
+  );
+
+  readonly productosBajoStock = computed(() =>
+    this.store.productosBajoStock().map(p => ({
+      codigo: p.codigo,
+      nombre: p.nombre,
+      detalle: `${p.tallaPorDefecto} · ${p.colorPorDefecto} · ${p.stock} ${p.stock === 1 ? 'ud.' : 'uds.'}`
+    }))
+  );
 }

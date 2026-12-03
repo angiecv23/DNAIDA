@@ -1,1 +1,132 @@
-<p>abastecimiento works!</p>
+<div class="dna-page">
+  <div>
+    <p class="dna-overline">ABASTECIMIENTO / COMPRAS</p>
+    <app-page-header
+      title="Compra mejor, cuida cada sol."
+      description="Registra telas e hilos y compara el mismo material entre proveedores."
+      [showDivider]="false">
+      <a routerLink="/proveedores" class="dna-btn dna-btn-secondary">Proveedores</a>
+    </app-page-header>
+  </div>
+
+  <article class="dna-card">
+    <h2>Registrar compra de material</h2>
+
+    <div class="dna-form-row">
+      <div class="dna-field">
+        <label for="ab-mat">Material</label>
+        <select id="ab-mat" [ngModel]="material()" (ngModelChange)="material.set($event)">
+          <option value="Tela jersey de algodón">Tela jersey de algodón</option>
+          <option value="Tela franela algodón">Tela franela algodón</option>
+          <option value="Hilo de costura">Hilo de costura</option>
+        </select>
+      </div>
+      <div class="dna-field">
+        <label for="ab-mod">Modalidad</label>
+        <select id="ab-mod" [ngModel]="modalidad()" (ngModelChange)="modalidad.set($event)">
+          <option value="Por mayor">Por mayor</option>
+          <option value="Por menor">Por menor</option>
+        </select>
+      </div>
+      <div class="dna-field">
+        <label for="ab-col">Color</label>
+        <input id="ab-col" type="text" [ngModel]="color()" (ngModelChange)="color.set($event)" />
+      </div>
+    </div>
+
+    <div class="dna-form-row">
+      <div class="dna-field">
+        <label for="ab-cant">Cantidad ({{ unidad() }})</label>
+        <input id="ab-cant" type="number" min="1" [ngModel]="cantidad()" (ngModelChange)="cantidad.set(+$event)" />
+      </div>
+      <div class="dna-field">
+        <label for="ab-prec">Precio unitario (S/)</label>
+        <input id="ab-prec" type="number" step="0.5" min="0.5" [ngModel]="precioUnitario()" (ngModelChange)="precioUnitario.set(+$event)" />
+      </div>
+      <div class="dna-field">
+        <label for="ab-prov">Proveedor</label>
+        <select id="ab-prov" [ngModel]="proveedorSeleccionado()" (ngModelChange)="proveedorSeleccionado.set($event)">
+          @for (prov of store.proveedores(); track prov.id) {
+            <option [value]="prov.nombre">{{ prov.nombre }}</option>
+          }
+        </select>
+      </div>
+    </div>
+
+    @if (mensajeCompra()) {
+      <div class="dna-feedback">{{ mensajeCompra() }}</div>
+    }
+
+    <div class="purchase-footer">
+      <strong style="font-size: 20px;">
+        Total: S/ {{ totalCompra().toFixed(2) }} · {{ cantidad() }} {{ unidad() }} × S/ {{ precioUnitario().toFixed(2) }}
+      </strong>
+      <div class="footer-btns">
+        <button type="button" class="dna-btn dna-btn-secondary" (click)="consultarCotizacion()">
+          Consultar cotización
+        </button>
+        <button type="button" class="dna-btn dna-btn-primary" (click)="registrarCompra()">
+          Registrar compra
+        </button>
+      </div>
+    </div>
+  </article>
+
+  @if (cotizacionesVisibles()) {
+    <article class="dna-card">
+      <div class="purchase-footer">
+        <div>
+          <h2>Cotizaciones · {{ material() }} · {{ cantidad() }} {{ unidad() }}</h2>
+          <p class="dna-muted">Misma calidad y cantidad · Importes incluyen IGV · Envío no incluido</p>
+        </div>
+        <app-badge variant="success">Elige la mejor y compra desde aquí</app-badge>
+      </div>
+
+      <div class="dna-table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>PROVEEDOR</th>
+              <th>PRECIO / {{ unidad().toUpperCase() }}</th>
+              <th>CANTIDAD</th>
+              <th>TOTAL</th>
+              <th>ACCIÓN</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (cot of cotizacionesCalculadas(); track cot.id) {
+              <tr [class.best-row]="cot.masBarato">
+                <td>
+                  <strong>{{ cot.proveedor }}</strong>
+                  @if (cot.masBarato) {
+                    <app-badge variant="success" style="margin-left: 8px;">Más barato</app-badge>
+                  }
+                </td>
+                <td>S/ {{ cot.precioUnitario.toFixed(2) }}</td>
+                <td>{{ cot.cantidad }} {{ cot.unidad }}</td>
+                <td>S/ {{ cot.total.toFixed(2) }}</td>
+                <td>
+                  <button
+                    type="button"
+                    class="dna-btn dna-btn-primary dna-btn-sm"
+                    (click)="comprarDesdeCotizacion(cot)">
+                    Realizar compra
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </article>
+  }
+
+  @if (ultimaCompra(); as uc) {
+    <article class="dna-card">
+      <h2>Última compra registrada</h2>
+      <p>
+        {{ uc.fecha }} · {{ uc.material }} · {{ uc.modalidad }} · {{ uc.cantidad }} {{ uc.unidad }} × S/ {{ uc.precioUnitario.toFixed(2) }} = <strong>S/ {{ uc.total.toFixed(2) }}</strong> · {{ uc.proveedor }}
+      </p>
+    </article>
+  }
+</div>

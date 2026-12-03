@@ -1,1 +1,111 @@
-<p>pedidos-provincia works!</p>
+<div class="dna-page">
+  <div>
+    <p class="dna-overline">PEDIDOS / PROVINCIA</p>
+    <app-page-header
+      title="Tus pedidos viajan con confianza."
+      description="Del primer presupuesto a la entrega: acompaña cada pedido."
+      [showDivider]="false">
+      <a routerLink="/pedidos-provinciales/nuevo" class="dna-btn dna-btn-primary">
+        + Nuevo pedido
+      </a>
+    </app-page-header>
+  </div>
+
+  <article class="dna-card rules-bar">
+    <strong>Solo por centenas (mínimo 100 piezas) · Pago contra entrega en agencia o adelantado</strong>
+    <div class="pills-row">
+      <app-badge variant="info">Cotizado</app-badge>
+      <app-badge variant="purple">Autorizado</app-badge>
+      <app-badge variant="success">Pagado</app-badge>
+      <app-badge variant="warning">Enviado</app-badge>
+      <app-badge variant="teal">Entregado</app-badge>
+    </div>
+  </article>
+
+  <article class="dna-card">
+    <div class="dna-form-row">
+      <div class="dna-field">
+        <label for="pv-buscar">Buscar pedido o cliente</label>
+        <input
+          id="pv-buscar"
+          type="text"
+          [ngModel]="busqueda()"
+          (ngModelChange)="busqueda.set($event)"
+          placeholder="Ej. PV-0024 o Rosa Quispe"
+        />
+      </div>
+
+      <div class="dna-field">
+        <label for="pv-estado">Estado</label>
+        <select id="pv-estado" [ngModel]="estadoFiltro()" (ngModelChange)="estadoFiltro.set($event)">
+          <option value="Todos">Todos los estados</option>
+          <option value="Cotizado">Cotizado</option>
+          <option value="Autorizado">Autorizado</option>
+          <option value="Pagado">Pagado</option>
+          <option value="Enviado">Enviado</option>
+          <option value="Entregado">Entregado</option>
+          <option value="Depositado">Depositado</option>
+        </select>
+      </div>
+
+      <div class="dna-field">
+        <label for="pv-pago">Forma de pago</label>
+        <select id="pv-pago" [ngModel]="pagoFiltro()" (ngModelChange)="pagoFiltro.set($event)">
+          <option value="Todas">Todas</option>
+          <option value="Contra entrega">Contra entrega</option>
+          <option value="Adelantado">Adelantado</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="dna-table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>PEDIDO / CLIENTE</th>
+            <th>DESTINO / PIEZAS</th>
+            <th>TOTAL</th>
+            <th>PAGO</th>
+            <th>ESTADO</th>
+            <th>ACCIONES</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (ped of pedidosFiltrados(); track ped.id) {
+            <tr>
+              <td><strong>{{ ped.id }} · {{ ped.clienteNombre }}</strong></td>
+              <td>{{ ped.destino }} · {{ ped.piezasTotal }}</td>
+              <td>S/ {{ ped.totalConEnvio.toLocaleString('en-US', { minimumFractionDigits: 2 }) }}</td>
+              <td>
+                <app-badge [variant]="ped.formaPago === 'Adelantado' ? 'success' : 'pink'">
+                  {{ ped.formaPago }}
+                </app-badge>
+              </td>
+              <td>
+                <app-badge [variant]="badgeEstado(ped.estado)">{{ ped.estado }}</app-badge>
+              </td>
+              <td>
+                <div class="row-actions">
+                  <a [routerLink]="['/pedidos-provinciales', ped.id]" class="dna-btn dna-btn-primary dna-btn-sm">
+                    Ver y actualizar
+                  </a>
+                  <button type="button" class="dna-btn dna-btn-danger dna-btn-sm" (click)="eliminar(ped.id)">
+                    Eliminar
+                  </button>
+                </div>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="6" class="dna-muted">No hay pedidos registrados con ese filtro.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <p class="dna-muted">
+      Al abrir un pedido se actualiza su estado, se adjuntan evidencias del envío y se registra el cobro contra entrega. · Importes de ejemplo
+    </p>
+  </article>
+</div>

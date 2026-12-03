@@ -1,22 +1,35 @@
 :root {
   /* Colores principales */
-  --color-background: #FFFBFA;
-  --color-surface: #FFFFFF;
-  --color-card: #F8B8D0;
-  --color-border: #b8668152;
-  --color-primary: #F48FB1;
-  --color-text: #3B1D2A;
+  --color-background: #fff6f9;
+  --color-surface: #ffffff;
+  --color-card: #f8b8d0;
+  --color-border: #f6cfdc;
+  --color-border-soft: rgba(234, 223, 229, 0.65);
+  --color-border-input: #f2c3d3;
+  --color-primary: #f48fb1;
+  --color-primary-dark: #8a2e55;
+  --color-vino: #8a2e55;
+  --color-text: #3a1a28;
 
   /* Variaciones de color */
   --color-primary-hover: #ed7eaa;
-  --color-primary-light: #fce5ed;
-  --color-text-secondary: #765563;
+  --color-primary-light: #fce4ec;
+  --color-soft-bg: #fff0f5;
+  --color-text-secondary: #6e4a5a;
 
   /* Estados */
-  --color-success: #39845D;
-  --color-warning: #E5A23B;
-  --color-danger: #D94B62;
-  --color-info: #5686B8;
+  --color-success: #1f5a2e;
+  --color-success-light: #cdebd3;
+  --color-warning: #9a5b13;
+  --color-warning-light: #ffe2b8;
+  --color-danger: #8a1f2b;
+  --color-danger-light: #ffd3d6;
+  --color-info: #22547a;
+  --color-info-light: #cde7fa;
+  --color-purple: #46327a;
+  --color-purple-light: #ddd5f3;
+  --color-teal: #185c54;
+  --color-teal-light: #c7e8e3;
 
   /* Espaciados oficiales */
   --spacing-1: 8px;
@@ -24,13 +37,15 @@
   --spacing-3: 24px;
   --spacing-4: 32px;
 
-  /* Bordes */
+  /* Bordes y sombras */
   --radius-small: 12px;
+  --radius-md: 12px;
   --radius-medium: 16px;
   --radius-large: 24px;
+  --shadow-card: 0 3px 14px rgba(70, 40, 55, 0.06);
 
   /* Tipografía */
-  --font-family: Arial, Helvetica, sans-serif;
+  --font-family: 'Nunito', Arial, Helvetica, sans-serif;
 
   /* Transiciones */
   --transition: 0.2s ease;
@@ -71,92 +86,340 @@ app-root {
   overflow: hidden;
 }
 
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
+h1, h2, h3, h4, h5, h6 {
   color: var(--color-text);
-  font-weight: 600;
-  line-height: 1.3;
+  font-weight: 800;
+  line-height: 1.25;
 }
 
-p,
-span,
-label {
-  color: inherit;
+p, span, label { color: inherit; }
+a { color: inherit; text-decoration: none; }
+input, select, textarea, button { font: inherit; }
+input, select, textarea { color: var(--color-text); }
+button { cursor: pointer; }
+img { max-width: 100%; display: block; }
+
+table { width: 100%; border-collapse: collapse; }
+th, td {
+  padding: 12px 16px;
+  text-align: left;
+  border-bottom: 1px solid var(--color-soft-bg);
+  font-size: 14px;
+}
+th {
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.9px;
+  border-bottom-color: var(--color-border);
 }
 
-a {
-  color: inherit;
-  text-decoration: none;
-}
-
-input,
-select,
-textarea,
-button {
-  font: inherit;
-}
-
-input,
-select,
-textarea {
-  color: var(--color-text);
-}
-
-button {
-  cursor: pointer;
-}
-
-img {
-  max-width: 100%;
-  display: block;
-}
-
-.container {
+/* Clases utilitarias compartidas del sistema D'Naida */
+.dna-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
   width: 100%;
-  max-width: 1440px;
-  margin: 0 auto;
-  padding: var(--spacing-3);
 }
 
-.card {
-  background-color: var(--color-surface);
+.dna-overline {
+  color: var(--color-vino);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.96px;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+
+.dna-muted {
+  color: var(--color-text-secondary);
+  font-size: 13px;
+}
+
+.dna-card {
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-medium);
-  padding: var(--spacing-3);
+  padding: 24px;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
 }
 
-table {
+.dna-card-accent {
+  border: 2px solid var(--color-primary);
+}
+
+.dna-card-soft {
+  background: var(--color-soft-bg);
+}
+
+.dna-card-danger {
+  background: #fff3f4;
+  border-color: #f3b6bd;
+}
+
+.dna-card-success {
+  border-color: #9fd3ae;
+}
+
+.dna-kpi-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.dna-kpi-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.dna-kpi-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-medium);
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  box-shadow: var(--shadow-card);
+
+  .kpi-label {
+    color: var(--color-text-secondary);
+    font-size: 14px;
+  }
+  .kpi-value {
+    color: var(--color-text);
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1.2;
+  }
+  .kpi-value-danger { color: var(--color-danger); }
+  .kpi-value-success { color: var(--color-success); }
+  .kpi-hint {
+    color: var(--color-text-secondary);
+    font-size: 13px;
+  }
+}
+
+.dna-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.dna-columns-equal {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  align-items: start;
+}
+
+.dna-col-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+
+.dna-form-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 16px;
   width: 100%;
-  border-collapse: collapse;
 }
 
-th,
-td {
-  padding: var(--spacing-2);
-  text-align: left;
-  border-bottom: 1px solid var(--color-border);
+.dna-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+
+  label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--color-text-secondary);
+  }
+
+  input, select, textarea {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 12px;
+    background: var(--color-surface);
+    border: 1.5px solid var(--color-border-input);
+    border-radius: var(--radius-small);
+    font-size: 14px;
+    outline: none;
+    transition: border-color var(--transition);
+
+    &:focus {
+      border-color: var(--color-primary-dark);
+    }
+  }
+
+  textarea {
+    min-height: 88px;
+    resize: vertical;
+  }
 }
 
-.text-primary {
-  color: var(--color-primary);
+.dna-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 44px;
+  padding: 0 18px;
+  border-radius: var(--radius-small);
+  font-size: 14px;
+  font-weight: 700;
+  border: 1.5px solid transparent;
+  transition: background var(--transition), border-color var(--transition), transform 0.1s ease;
+  text-decoration: none;
+  white-space: nowrap;
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
 }
 
-.text-secondary {
-  color: var(--color-text-secondary);
+.dna-btn-primary {
+  background: var(--color-primary);
+  color: var(--color-text);
+
+  &:hover:not(:disabled) {
+    background: var(--color-primary-hover);
+  }
 }
 
-.bg-primary {
-  background-color: var(--color-primary);
+.dna-btn-secondary {
+  background: var(--color-surface);
+  border-color: var(--color-primary);
+  color: var(--color-text);
+
+  &:hover:not(:disabled) {
+    background: var(--color-primary-light);
+  }
 }
 
-.bg-surface {
-  background-color: var(--color-surface);
+.dna-btn-danger {
+  background: var(--color-surface);
+  border-color: #e58a96;
+  color: var(--color-danger);
+
+  &:hover:not(:disabled) {
+    background: var(--color-danger-light);
+  }
 }
 
+.dna-btn-sm {
+  height: 36px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+
+.dna-btn-full {
+  width: 100%;
+}
+
+.dna-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.dna-pill-pink { background: var(--color-primary-light); color: var(--color-text); }
+.dna-pill-green { background: var(--color-success-light); color: var(--color-success); }
+.dna-pill-blue { background: var(--color-info-light); color: var(--color-info); }
+.dna-pill-purple { background: var(--color-purple-light); color: var(--color-purple); }
+.dna-pill-orange { background: var(--color-warning-light); color: var(--color-warning); }
+.dna-pill-red { background: var(--color-danger-light); color: var(--color-danger); }
+.dna-pill-gray { background: #f1e6ea; color: var(--color-text-secondary); }
+.dna-pill-teal { background: var(--color-teal-light); color: var(--color-teal); }
+
+.dna-summary-box {
+  background: var(--color-primary-light);
+  border-radius: var(--radius-small);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.dna-summary-soft {
+  background: var(--color-background);
+  border-radius: var(--radius-small);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.dna-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+}
+
+.dna-text-link {
+  color: var(--color-vino);
+  font-size: 14px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 0;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.dna-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.dna-dropzone {
+  border: 1.5px dashed var(--color-border-input);
+  border-radius: var(--radius-small);
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.dna-feedback {
+  padding: 12px 16px;
+  border-radius: var(--radius-small);
+  background: var(--color-success-light);
+  color: var(--color-success);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.dna-feedback-error {
+  background: var(--color-danger-light);
+  color: var(--color-danger);
+}
+
+/* Layout colapsable */
 body:has(.sidebar.collapsed) .main-layout {
   grid-template-columns: 85px minmax(0, 1fr) !important;
 }
@@ -167,19 +430,22 @@ body:has(.sidebar.collapsed) app-sidebar {
   overflow: hidden;
 }
 
+@media (max-width: 1100px) {
+  .dna-kpi-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dna-columns, .dna-columns-equal { grid-template-columns: 1fr; }
+}
+
 @media (max-width: 1000px) {
   .main-layout {
     grid-template-columns: 85px minmax(0, 1fr) !important;
   }
-
   app-sidebar {
     width: 85px !important;
     min-width: 85px !important;
     overflow: hidden;
   }
 }
-@media (max-width: 768px) {
-  .container {
-    padding: var(--spacing-2);
-  }
+
+@media (max-width: 720px) {
+  .dna-kpi-grid-3, .dna-kpi-grid-4 { grid-template-columns: 1fr; }
 }

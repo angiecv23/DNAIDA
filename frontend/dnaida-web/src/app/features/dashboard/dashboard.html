@@ -1,116 +1,87 @@
-
-<div class="dashboard">
-
-  <app-page-header
-    title="¡Hola! Tu tienda, al día."
-    [description]="fechaActual + ' · Resumen de hoy'">
-
-    <button class="back-button" type="button" (click)="volverAtras()">
-      ← Atrás
-    </button>
-
-  </app-page-header>
+<div class="dna-page">
+  <div>
+    <p class="dna-overline">TU DÍA EN D’NAIDA</p>
+    <app-page-header
+      [title]="'¡Hola, ' + store.usuarioActual() + '! Tu tienda, al día.'"
+      [description]="fechaActual + ' · Resumen de hoy'"
+      [showDivider]="false">
+      <a routerLink="/caja/apertura" class="dna-btn dna-btn-secondary">
+        {{ store.cajaAbierta() ? 'Abrir caja' : 'Abrir caja ahora' }}
+      </a>
+    </app-page-header>
+  </div>
 
   <!-- TARJETAS DE RESUMEN -->
-  <section class="summary-grid">
-
-    <article class="summary-card">
-      <span>Ventas del día</span>
-      <strong>{{ ventasDelDia }}</strong>
-      <small>12 ventas registradas</small>
-    </article>
-
-    <article class="summary-card">
-      <span>Efectivo</span>
-      <strong>{{ efectivo }}</strong>
-      <small>8 ventas cobradas</small>
-    </article>
-
-    <article class="summary-card">
-      <span>Yape</span>
-      <strong>{{ yape }}</strong>
-      <small>4 pagos confirmados</small>
-    </article>
-
-    <article class="summary-card">
-      <span>Productos con stock bajo</span>
-      <strong>{{ productosStockBajo }}</strong>
-      <small>Revisa antes de vender</small>
-    </article>
-
+  <section class="dna-kpi-grid-3">
+    @for (tarjeta of resumenTarjetas(); track tarjeta.id) {
+      <article class="dna-kpi-card">
+        <span class="kpi-label">{{ tarjeta.etiqueta }}</span>
+        <strong class="kpi-value">{{ tarjeta.valor }}</strong>
+        <small class="kpi-hint">{{ tarjeta.detalle }}</small>
+      </article>
+    }
   </section>
 
   <!-- ACCIONES RÁPIDAS -->
-  <section class="quick-actions">
+  <section class="dna-card">
     <h2>¿Qué hacemos ahora?</h2>
-
     <div class="actions-grid">
-      <a routerLink="/ventas/nueva" class="action-button primary">
-        + Nueva venta
-      </a>
-
-      <a routerLink="/cambios" class="action-button">
-        Registrar cambio
-      </a>
-
-      <a routerLink="/caja" class="action-button">
-        Cierre de caja
-      </a>
+      @for (accion of accionesRapidas; track accion.route) {
+        <a
+          [routerLink]="accion.route"
+          class="dna-btn"
+          [class.dna-btn-primary]="accion.primary"
+          [class.dna-btn-secondary]="!accion.primary">
+          {{ accion.label }}
+        </a>
+      }
     </div>
   </section>
 
   <!-- ÚLTIMAS VENTAS Y ALERTAS -->
-  <section class="bottom-grid">
-
-    <article class="panel sales-panel">
+  <section class="dna-columns">
+    <article class="dna-card">
       <h2>Últimas ventas</h2>
 
-      <div class="sales-table-wrapper">
+      <div class="dna-table-wrap">
         <app-table
           [columns]="columnasVentas"
-          [rows]="ultimasVentas"
-          [pageSize]="5"
+          [rows]="ultimasVentas()"
+          [pageSize]="3"
           emptyMessage="Todavía no hay ventas registradas"
         />
       </div>
 
-      <a routerLink="/ventas" class="text-link">
-        Ver todas las ventas →
+      <a routerLink="/ventas/historial" class="dna-text-link">
+        Ver historial de ventas →
       </a>
     </article>
 
-    <article class="panel attention-panel">
+    <article class="dna-card dna-card-soft">
       <h2>Un poquito de atención</h2>
 
-      <div class="attention-label">Stock bajo</div>
-
-      <p>
-        Hay {{ productosStockBajo }} productos que necesitan reposición.
+      <p class="dna-muted">
+        Hay {{ productosBajoStock().length }} productos que necesitan reposición.
       </p>
 
       <div class="product-alerts">
-        @for (producto of productosBajoStock; track producto.nombre) {
-          <div class="product-alert">
+        @for (producto of productosBajoStock(); track producto.codigo) {
+          <a [routerLink]="['/inventario/kardex', producto.codigo]" class="product-alert">
             <strong>{{ producto.nombre }}</strong>
             <span>{{ producto.detalle }}</span>
-          </div>
+          </a>
+        } @empty {
+          <p class="dna-muted">Todo tu inventario está con stock saludable.</p>
         }
       </div>
 
-      <a routerLink="/inventario" class="action-button">
-        Revisar inventario
+      <a routerLink="/asistente-ia" class="dna-btn dna-btn-secondary dna-btn-full">
+        Planificar con el asistente
       </a>
     </article>
-
   </section>
 
   <footer class="dashboard-footer">
-    <span>Hecho para cuidar tu negocio, sin complicaciones.</span>
-    <span>Datos de ejemplo · S/</span>
+    <span>Hecho para cuidar tu negocio, sin complicaciones. · Datos de ejemplo</span>
   </footer>
-
-  <button class="ai-button" type="button" title="Asistente de IA">
-    IA
-  </button>
-
 </div>

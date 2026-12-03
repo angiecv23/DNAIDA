@@ -8,5 +8,5 @@ import { Component, Input } from '@angular/core';
   styleUrl: './badge.scss'
 })
 export class Badge {
-  @Input() variant: 'success' | 'warning' | 'danger' | 'info' | 'neutral' = 'neutral';
+  @Input() variant: 'success' | 'warning' | 'danger' | 'info' | 'neutral' | 'purple' | 'teal' | 'pink' = 'neutral';
 }

@@ -1,1 +1,84 @@
-<p>reportes works!</p>
+<div class="dna-page">
+  <div>
+    <p class="dna-overline">GESTIÓN / REPORTES</p>
+    <app-page-header
+      title="Mira cómo crece tu negocio."
+      description="Ventas, compras, cobros y utilidad estimada para decidir con confianza."
+      [showDivider]="false">
+      <button type="button" class="dna-btn dna-btn-secondary" (click)="exportarExcel()">
+        Exportar a Excel
+      </button>
+    </app-page-header>
+  </div>
+
+  @if (exportado()) {
+    <div class="dna-feedback">Archivo CSV generado y descargado correctamente.</div>
+  }
+
+  <p><strong>10–16 de noviembre de 2026 · Comparativo diario</strong></p>
+
+  <section class="dna-kpi-grid-4">
+    <article class="dna-kpi-card">
+      <span class="kpi-label">Ventas de la semana</span>
+      <strong class="kpi-value">S/ 3,511.00</strong>
+    </article>
+
+    <article class="dna-kpi-card">
+      <span class="kpi-label">Compras de la semana</span>
+      <strong class="kpi-value">S/ 2,810.00</strong>
+    </article>
+
+    <article class="dna-kpi-card">
+      <span class="kpi-label">Utilidad bruta estimada</span>
+      <strong class="kpi-value kpi-value-success">S/ 1,580.00</strong>
+    </article>
+
+    <article class="dna-kpi-card">
+      <span class="kpi-label">Por cobrar en agencias</span>
+      <strong class="kpi-value kpi-value-danger">S/ {{ montoPorCobrar().toLocaleString('en-US', { minimumFractionDigits: 2 }) }}</strong>
+      <small class="kpi-hint">{{ porCobrarAgencias().length }} pedidos contra entrega</small>
+    </article>
+  </section>
+
+  <article class="dna-card">
+    <div class="chart-head">
+      <h2>Ventas vs. compras · Últimos 7 días</h2>
+      <div class="legend">
+        <span class="legend-item"><i class="dot-sales"></i> Ventas</span>
+        <span class="legend-item"><i class="dot-buys"></i> Compras</span>
+      </div>
+    </div>
+
+    <div class="chart-body">
+      <div class="y-axis">
+        <span>S/ 1200</span>
+        <span>S/ 600</span>
+        <span>S/ 0</span>
+      </div>
+
+      <div class="bars-area">
+        @for (item of datosSemana; track item.dia) {
+          <div class="day-col">
+            <div class="bars-pair">
+              <div
+                class="bar-sales"
+                [style.height.px]="alturaPx(item.ventas)"
+                [title]="'Ventas ' + item.dia + ': S/ ' + item.ventas">
+              </div>
+              <div
+                class="bar-buys"
+                [style.height.px]="alturaPx(item.compras)"
+                [title]="'Compras ' + item.dia + ': S/ ' + item.compras">
+              </div>
+            </div>
+            <span class="dna-muted">{{ item.dia }}</span>
+          </div>
+        }
+      </div>
+    </div>
+
+    <p class="dna-muted">
+      La utilidad descuenta el costo de las prendas vendidas, no las compras del período. No incluye gastos fijos ni impuestos. · Datos de ejemplo
+    </p>
+  </article>
+</div>

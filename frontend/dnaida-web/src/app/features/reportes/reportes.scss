@@ -1,0 +1,92 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.chart-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.legend {
+  display: flex;
+  gap: 16px;
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.dot-sales,
+.dot-buys {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  display: inline-block;
+}
+.dot-sales { background: #d9578a; }
+.dot-buys { background: #7fa7c9; }
+
+.chart-body {
+  display: flex;
+  gap: 12px;
+  align-items: stretch;
+  width: 100%;
+}
+
+.y-axis {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 240px;
+  width: 58px;
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}
+
+.bars-area {
+  flex: 1;
+  height: 240px;
+  border-left: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 8px;
+  padding: 0 12px;
+  align-items: end;
+}
+
+.day-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  height: 100%;
+}
+
+.bars-pair {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.bar-sales,
+.bar-buys {
+  width: 24px;
+  border-radius: 6px 6px 0 0;
+  transition: height 0.2s ease;
+}
+.bar-sales { background: #d9578a; }
+.bar-buys { background: #7fa7c9; }
+
+@media (max-width: 650px) {
+  .bar-sales, .bar-buys { width: 12px; }
+}

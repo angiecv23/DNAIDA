@@ -1,0 +1,36 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.diff-box {
+  padding: 14px 16px;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  strong {
+    font-size: 26px;
+    font-weight: 800;
+  }
+
+  &.diff-danger {
+    background: var(--color-danger-light);
+    color: var(--color-danger);
+    .dna-overline { color: var(--color-danger); }
+  }
+
+  &.diff-ok {
+    background: var(--color-success-light);
+    color: var(--color-success);
+    .dna-overline { color: var(--color-success); }
+  }
+}

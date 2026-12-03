@@ -1,37 +1,37 @@
 <aside class="sidebar" [class.collapsed]="collapsed">
-    <div class="sidebar-rail">
-        <div class="rail-header">
-            <div class="rail-logo">
-                <span>D</span>
-            </div>
-            <button class="rail-toggle" type="button" (click)="toggleSidebar()" title="Expandir menú">
-                <svg lucideChevronRight [size]="19"></svg>
-            </button>
-        </div>
-        <div class="rail-divider"></div>
+  <div class="sidebar-rail">
+    <div class="rail-header">
+      <div class="rail-logo">
+        <span>D</span>
+      </div>
+      <button class="rail-toggle" type="button" (click)="toggleSidebar()" title="Expandir menú">
+        <svg lucideChevronRight [size]="19"></svg>
+      </button>
+    </div>
+    <div class="rail-divider"></div>
     <nav class="rail-navigation">
       @for (item of menuItems; track item.route) {
         <a
-            [routerLink]="item.route"
-            routerLinkActive="active"
-            [routerLinkActiveOptions]="{ exact: true }"
-            class="rail-link"
-            [attr.data-tooltip]="item.label">
-
-            @switch (item.icon) {
-                @case ('house') { <svg lucideHouse [size]="21"></svg> }
-                @case ('shopping-cart') { <svg lucideShoppingCart [size]="21"></svg> }
-                @case ('refresh-ccw') { <svg lucideRefreshCcw [size]="21"></svg> }
-                @case ('package') { <svg lucidePackage [size]="21"></svg> }
-                @case ('wallet') { <svg lucideWallet [size]="21"></svg> }
-                @case ('truck') { <svg lucideTruck [size]="21"></svg> }
-                @case ('shopping-bag') { <svg lucideShoppingBag [size]="21"></svg> }
-                @case ('tags') { <svg lucideTags [size]="21"></svg> }
-                @case ('chart-no-axes-combined') { <svg lucideChartNoAxesCombined [size]="21"></svg> }
-                @case ('settings') { <svg lucideSettings [size]="21"></svg> }
-                @case ('sparkles') { <svg lucideSparkles [size]="21"></svg> }
-            }
-
+          [routerLink]="item.route"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: false }"
+          class="rail-link"
+          [attr.data-tooltip]="item.label">
+          @switch (item.icon) {
+            @case ('house') { <svg lucideHouse [size]="20"></svg> }
+            @case ('shopping-cart') { <svg lucideShoppingCart [size]="20"></svg> }
+            @case ('refresh-ccw') { <svg lucideRefreshCcw [size]="20"></svg> }
+            @case ('package') { <svg lucidePackage [size]="20"></svg> }
+            @case ('wallet') { <svg lucideWallet [size]="20"></svg> }
+            @case ('truck') { <svg lucideTruck [size]="20"></svg> }
+            @case ('users') { <svg lucideUsers [size]="20"></svg> }
+            @case ('shopping-bag') { <svg lucideShoppingBag [size]="20"></svg> }
+            @case ('building-2') { <svg lucideBuilding2 [size]="20"></svg> }
+            @case ('tags') { <svg lucideTags [size]="20"></svg> }
+            @case ('chart-no-axes-combined') { <svg lucideChartNoAxesCombined [size]="20"></svg> }
+            @case ('settings') { <svg lucideSettings [size]="20"></svg> }
+            @case ('sparkles') { <svg lucideSparkles [size]="20"></svg> }
+          }
         </a>
       }
     </nav>
@@ -41,12 +41,14 @@
       </button>
     </div>
   </div>
+
   <div class="sidebar-panel">
     <div class="sidebar-brand">
       <div class="brand-header">
         <div class="brand-info">
           <span class="brand-overline">TIENDA INFANTIL</span>
           <h1>D'Naida<span>.</span></h1>
+          <p class="brand-tagline">Pequeños detalles, grandes sonrisas.</p>
         </div>
         <button class="collapse-button" type="button" (click)="toggleSidebar()" title="Contraer menú">
           <svg lucideChevronLeft [size]="19"></svg>
@@ -56,20 +58,22 @@
     <div class="brand-divider"></div>
     <nav class="sidebar-navigation">
       @for (item of menuItems; track item.route) {
-        <a [routerLink]="item.route" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" class="sidebar-link">
+        <a [routerLink]="item.route" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: false }" class="sidebar-link">
           <span class="menu-icon">
             @switch (item.icon) {
-              @case ('house') { <svg lucideHouse [size]="21"></svg> }
-              @case ('shopping-cart') { <svg lucideShoppingCart [size]="21"></svg> }
-              @case ('refresh-ccw') { <svg lucideRefreshCcw [size]="21"></svg> }
-              @case ('package') { <svg lucidePackage [size]="21"></svg> }
-              @case ('wallet') { <svg lucideWallet [size]="21"></svg> }
-              @case ('truck') { <svg lucideTruck [size]="21"></svg> }
-              @case ('shopping-bag') { <svg lucideShoppingBag [size]="21"></svg> }
-              @case ('tags') { <svg lucideTags [size]="21"></svg> }
-              @case ('chart-no-axes-combined') { <svg lucideChartNoAxesCombined [size]="21"></svg> }
-              @case ('settings') { <svg lucideSettings [size]="21"></svg> }
-              @case ('sparkles') { <svg lucideSparkles [size]="21"></svg> }
+              @case ('house') { <svg lucideHouse [size]="19"></svg> }
+              @case ('shopping-cart') { <svg lucideShoppingCart [size]="19"></svg> }
+              @case ('refresh-ccw') { <svg lucideRefreshCcw [size]="19"></svg> }
+              @case ('package') { <svg lucidePackage [size]="19"></svg> }
+              @case ('wallet') { <svg lucideWallet [size]="19"></svg> }
+              @case ('truck') { <svg lucideTruck [size]="19"></svg> }
+              @case ('users') { <svg lucideUsers [size]="19"></svg> }
+              @case ('shopping-bag') { <svg lucideShoppingBag [size]="19"></svg> }
+              @case ('building-2') { <svg lucideBuilding2 [size]="19"></svg> }
+              @case ('tags') { <svg lucideTags [size]="19"></svg> }
+              @case ('chart-no-axes-combined') { <svg lucideChartNoAxesCombined [size]="19"></svg> }
+              @case ('settings') { <svg lucideSettings [size]="19"></svg> }
+              @case ('sparkles') { <svg lucideSparkles [size]="19"></svg> }
             }
           </span>
           <span>{{ item.label }}</span>
@@ -78,14 +82,12 @@
     </nav>
     <div class="sidebar-bottom">
       <div class="sidebar-message">
-        <div class="message-icon">
-          <svg lucideSparkles [size]="18"></svg>
-        </div>
         <h3>Todo bajo control</h3>
-        <p>Organiza tu negocio y sigue creciendo cada día.</p>
+        <p>Una venta a la vez. Estamos contigo.</p>
       </div>
+      <p class="sidebar-location">Gamarra · Lima, Perú</p>
       <button class="logout-button" type="button" (click)="cerrarSesion()">
-        <svg lucideLogOut [size]="17"></svg>
+        <svg lucideLogOut [size]="16"></svg>
         <span>Cerrar sesión</span>
       </button>
     </div>
