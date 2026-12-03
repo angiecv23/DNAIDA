@@ -1,1 +1,83 @@
-<p>asistente-ia works!</p>
+<div class="dna-page">
+  <div>
+    <p class="dna-overline">ASISTENTE IA</p>
+    <app-page-header
+      title="Asistente IA"
+      description="Sugerencias para comprar y producir con criterio."
+      [showDivider]="false" />
+  </div>
+
+  <section class="dna-columns">
+    <article class="dna-card">
+      <div class="ai-greeting">
+        <strong>Hola, {{ store.usuarioActual() }}. Planifiquemos tu próxima compra.</strong>
+        <p class="dna-muted">
+          Estas sugerencias se basan en el stock de muestra. Revisa cantidades, precios y disponibilidad antes de comprar.
+        </p>
+      </div>
+
+      @for (sug of store.sugerenciasIA(); track sug.id) {
+        <div class="suggestion-card">
+          <div class="suggestion-info">
+            <strong>{{ sug.titulo }}</strong>
+            <span class="dna-muted">
+              Stock actual: {{ sug.stockActual }} {{ sug.stockActual === 1 ? 'pieza' : 'piezas' }} · Sugerencia: producir {{ sug.sugerenciaPiezas }} piezas
+            </span>
+            <strong style="font-size: 13px;">
+              {{ sug.materialEstimado }} · S/ {{ sug.costoEstimado.toFixed(2) }}
+            </strong>
+          </div>
+
+          <div class="suggestion-actions">
+            <a
+              routerLink="/produccion"
+              [queryParams]="{ producto: sug.productoCodigo, cantidad: sug.sugerenciaPiezas }"
+              class="dna-btn dna-btn-primary dna-btn-sm">
+              Crear lote
+            </a>
+            <a
+              routerLink="/compras"
+              [queryParams]="{ material: 'Tela jersey de algodón' }"
+              class="dna-btn dna-btn-secondary dna-btn-sm">
+              Cotizar material
+            </a>
+          </div>
+        </div>
+      }
+    </article>
+
+    <aside class="dna-card">
+      <h2>Pregúntale al asistente</h2>
+
+      <div class="dna-field">
+        <label for="ai-q">Tu pregunta</label>
+        <textarea
+          id="ai-q"
+          [ngModel]="pregunta()"
+          (ngModelChange)="pregunta.set($event)"
+          placeholder="Escribe tu consulta sobre stock, telas o ventas...">
+        </textarea>
+      </div>
+
+      <button type="button" class="dna-btn dna-btn-primary dna-btn-full" (click)="preguntar()">
+        Preguntar
+      </button>
+
+      @if (respuesta()) {
+        <div class="ai-greeting">
+          <strong>Respuesta</strong>
+          <p>{{ respuesta() }}</p>
+        </div>
+      }
+
+      <div class="examples-list">
+        <span class="dna-muted">Ejemplos rápidos:</span>
+        <div class="examples-chips">
+          @for (ej of ejemplos; track ej) {
+            <button type="button" class="example-chip" (click)="preguntar(ej)">{{ ej }}</button>
+          }
+        </div>
+      </div>
+    </aside>
+  </section>
+</div>

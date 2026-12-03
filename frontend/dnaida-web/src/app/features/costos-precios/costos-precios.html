@@ -1,1 +1,61 @@
-<p>costos-precios works!</p>
+<div class="dna-page">
+  <div>
+    <p class="dna-overline">GESTIÓN / COSTOS Y PRECIOS</p>
+    <app-page-header
+      title="El precio justo empieza en el costo."
+      description="Costo unitario = tela + hilo + servicio de taller + otros · Importes en soles (S/)"
+      [showDivider]="false" />
+  </div>
+
+  <article class="dna-card">
+    <h2>Estructura de costo y lista de precios</h2>
+
+    <div class="dna-table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ARTÍCULO</th>
+            <th class="num">TELA</th>
+            <th class="num">HILO</th>
+            <th class="num">TALLER</th>
+            <th class="num">OTROS</th>
+            <th class="num">COSTO</th>
+            <th class="num">P. 1</th>
+            <th class="num">P. 3</th>
+            <th class="num">P. 2</th>
+            <th class="num">UTILIDAD¹</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of store.costosPrecios(); track item.codigo) {
+            <tr>
+              <td><strong>{{ item.articulo }}</strong></td>
+              <td class="num">{{ item.tela.toFixed(2) }}</td>
+              <td class="num">{{ item.hilo.toFixed(2) }}</td>
+              <td class="num">{{ item.taller.toFixed(2) }}</td>
+              <td class="num">{{ item.otros.toFixed(2) }}</td>
+              <td class="num costo-col"><strong>{{ costoTotal(item).toFixed(2) }}</strong></td>
+              <td class="num">{{ item.precio1.toFixed(2) }}</td>
+              <td class="num">{{ item.precio3.toFixed(2) }}</td>
+              <td class="num">{{ item.precio2.toFixed(2) }}</td>
+              <td class="num util-col"><strong>{{ utilidadDocena(item).toFixed(2) }}</strong></td>
+              <td>
+                <a [routerLink]="['/costos/editar', item.codigo]" class="dna-btn dna-btn-secondary dna-btn-sm">
+                  Editar
+                </a>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <p class="dna-muted">
+      ¹ Utilidad unitaria al Precio 2 = Precio 2 − costo. No incluye gastos fijos ni impuestos.
+    </p>
+    <p class="dna-muted">
+      Precios por pieza · P. 1 unidad · P. 3 por mayor · P. 2 docena · Datos de ejemplo
+    </p>
+  </article>
+</div>

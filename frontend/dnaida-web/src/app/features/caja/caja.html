@@ -1,1 +1,186 @@
-<p>caja works!</p>
+<div class="dna-page">
+  <div>
+    <p class="dna-overline">CAJA / CIERRE DEL DÍA</p>
+    <app-page-header
+      title="Cerremos el día, con todo claro."
+      [description]="'Turno de ' + store.usuarioActual() + ' · Importes en soles (S/)'"
+      [showDivider]="false">
+      <a routerLink="/caja/apertura" class="dna-btn dna-btn-secondary">Ver apertura</a>
+      <a routerLink="/caja/egreso" class="dna-btn dna-btn-primary">+ Registrar egreso</a>
+    </app-page-header>
+  </div>
+
+  <section class="dna-kpi-grid-4">
+    <article class="dna-kpi-card">
+      <span class="kpi-label">Apertura + ventas en efectivo</span>
+      <strong class="kpi-value">S/ {{ aperturaMasEfectivo().toFixed(2) }}</strong>
+      <small class="kpi-hint">S/ {{ store.montoApertura().toFixed(2) }} inicial + 8 ventas</small>
+    </article>
+
+    <article class="dna-kpi-card">
+      <span class="kpi-label">Ventas por Yape</span>
+      <strong class="kpi-value">S/ {{ ventasYape.toFixed(2) }}</strong>
+      <small class="kpi-hint">4 pagos confirmados</small>
+    </article>
+
+    <article class="dna-kpi-card dna-card-danger">
+      <span class="kpi-label">Egresos del día</span>
+      <strong class="kpi-value kpi-value-danger">− S/ {{ store.egresosHoyTotal().toFixed(2) }}</strong>
+      <small class="kpi-hint">Pagados en efectivo</small>
+    </article>
+
+    <article class="dna-kpi-card">
+      <span class="kpi-label">Total esperado</span>
+      <strong class="kpi-value">S/ {{ totalEsperado().toFixed(2) }}</strong>
+      <small class="kpi-hint">Apertura + ventas − egresos</small>
+    </article>
+  </section>
+
+  <section class="dna-columns">
+    <div class="dna-col-stack">
+      <article class="dna-card">
+        <div class="section-head">
+          <h2>Egresos de caja</h2>
+          <a routerLink="/caja/egreso" class="dna-btn dna-btn-secondary dna-btn-sm">+ Registrar egreso</a>
+        </div>
+
+        <div class="dna-table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>HORA</th>
+                <th>CONCEPTO</th>
+                <th>DETALLE</th>
+                <th>IMPORTE</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (eg of store.egresos(); track eg.id) {
+                <tr>
+                  <td><strong>{{ eg.hora }}</strong></td>
+                  <td>
+                    <app-badge [variant]="badgeConcepto(eg.concepto)">{{ eg.concepto }}</app-badge>
+                  </td>
+                  <td>{{ eg.detalle }}</td>
+                  <td>S/ {{ eg.importe.toFixed(2) }}</td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="4" class="dna-muted">No hay egresos registrados hoy.</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <p class="dna-muted">
+          Tipos de egreso: luz, agua, gas, taller y otros. Se descuentan del efectivo esperado.
+        </p>
+      </article>
+
+      <article class="dna-card">
+        <h2>1. Revisa el monto recibido</h2>
+
+        <div class="dna-form-row">
+          <div class="dna-field">
+            <label for="caja-ef">Efectivo contado (S/) · esperado S/ {{ efectivoEsperado().toFixed(2) }}</label>
+            <input
+              id="caja-ef"
+              type="number"
+              step="0.5"
+              [ngModel]="efectivoContado()"
+              (ngModelChange)="efectivoContado.set(+$event)"
+            />
+          </div>
+
+          <div class="dna-field">
+            <label for="caja-yape">Yape verificado (S/) · esperado S/ {{ ventasYape.toFixed(2) }}</label>
+            <input
+              id="caja-yape"
+              type="number"
+              step="0.5"
+              [ngModel]="yapeVerificado()"
+              (ngModelChange)="yapeVerificado.set(+$event)"
+            />
+          </div>
+        </div>
+
+        <div
+          class="diff-box"
+          [class.diff-ok]="diferenciaEfectivo() === 0"
+          [class.diff-danger]="diferenciaEfectivo() !== 0">
+          <span class="dna-overline">
+            {{ diferenciaEfectivo() < 0 ? 'FALTANTE · EFECTIVO' : diferenciaEfectivo() > 0 ? 'SOBRANTE · EFECTIVO' : 'EFECTIVO CUADRADO' }}
+          </span>
+          <strong>{{ formatoConSigno(diferenciaEfectivo()) }}</strong>
+        </div>
+
+        <p class="dna-muted">
+          Yape: {{ diferenciaYape() === 0 ? 'sin diferencia · S/ 0.00' : formatoConSigno(diferenciaYape()) }}
+        </p>
+
+        <div class="dna-field">
+          <label for="caja-motivo">2. Motivo de la diferencia</label>
+          <input
+            id="caja-motivo"
+            type="text"
+            [ngModel]="motivoDiferencia()"
+            (ngModelChange)="motivoDiferencia.set($event)"
+            placeholder="Describe el motivo si existe faltante o sobrante"
+          />
+        </div>
+        <p class="dna-muted">Es obligatorio registrar el motivo si existe sobrante o faltante.</p>
+      </article>
+    </div>
+
+    <aside class="dna-card">
+      <h2>Resumen del turno</h2>
+
+      <div class="dna-line">
+        <span>Apertura de caja</span>
+        <span>S/ {{ store.montoApertura().toFixed(2) }}</span>
+      </div>
+      <div class="dna-line">
+        <span>Ventas (efectivo + Yape)</span>
+        <span>S/ {{ (ventasEfectivo + ventasYape).toFixed(2) }}</span>
+      </div>
+      <div class="dna-line" style="color: var(--color-danger);">
+        <span>Egresos</span>
+        <span>− S/ {{ store.egresosHoyTotal().toFixed(2) }}</span>
+      </div>
+      <div class="dna-line">
+        <strong>Total esperado</strong>
+        <strong>S/ {{ totalEsperado().toFixed(2) }}</strong>
+      </div>
+      <div class="dna-line">
+        <span>Total contado</span>
+        <span>S/ {{ totalContado().toFixed(2) }}</span>
+      </div>
+      <div class="dna-line" [style.color]="diferenciaTotal() === 0 ? 'var(--color-success)' : 'var(--color-danger)'">
+        <strong>Diferencia total</strong>
+        <strong>{{ formatoConSigno(diferenciaTotal()) }}</strong>
+      </div>
+
+      <p class="dna-muted">
+        Al cerrar se guarda el conteo, los egresos y el motivo. Lo que dejes en caja será la apertura de mañana.
+      </p>
+
+      @if (errorCierre()) {
+        <div class="dna-feedback dna-feedback-error">{{ errorCierre() }}</div>
+      }
+      @if (cierreConfirmado()) {
+        <div class="dna-feedback">Cierre de turno guardado correctamente.</div>
+      }
+
+      <button type="button" class="dna-btn dna-btn-primary dna-btn-full" (click)="cerrarCaja()">
+        Cerrar caja
+      </button>
+
+      <p class="dna-muted">Responsable: {{ store.usuarioActual() }} · Cierre del turno actual</p>
+    </aside>
+  </section>
+
+  <p class="dna-muted">
+    Diferencia = contado − esperado · Positivo: sobrante · Negativo: faltante · Datos de ejemplo
+  </p>
+</div>

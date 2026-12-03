@@ -1,1 +1,169 @@
-<p>produccion works!</p>
+<div class="dna-page">
+  <div>
+    <p class="dna-overline">GESTIÓN / PRODUCCIÓN</p>
+    <app-page-header
+      title="Producción y taller"
+      description="Cada lote, desde el corte hasta la entrega."
+      [showDivider]="false" />
+  </div>
+
+  @if (mensaje()) {
+    <div class="dna-feedback">{{ mensaje() }}</div>
+  }
+
+  <section class="dna-columns">
+    <div class="dna-col-stack">
+      <article class="dna-card">
+        <h2>Lotes · Taller Rosita</h2>
+
+        <div class="dna-table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>LOTE / PRODUCTO</th>
+                <th>PIEZAS</th>
+                <th>ESTADO</th>
+                <th>ENTREGA</th>
+                <th>ACCIÓN</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (lote of store.lotes(); track lote.codigo) {
+                <tr>
+                  <td><strong>{{ lote.codigo }} · {{ lote.producto }}</strong></td>
+                  <td>{{ lote.piezas }}</td>
+                  <td>
+                    <app-badge [variant]="badgeEstado(lote.estado)">{{ lote.estado }}</app-badge>
+                  </td>
+                  <td>{{ lote.entregaPrevista }}</td>
+                  <td style="display: flex; gap: 6px;">
+                    @if (lote.estado === 'En confección' || lote.estado === 'Acabado') {
+                      <button
+                        type="button"
+                        class="dna-btn dna-btn-primary dna-btn-sm"
+                        (click)="seleccionarParaRecibir(lote.codigo)">
+                        Recibir
+                      </button>
+                    }
+                    <a [routerLink]="['/produccion/lote', lote.codigo]" class="dna-btn dna-btn-secondary dna-btn-sm">
+                      Ver
+                    </a>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <p class="dna-muted">
+          Taller Rosita · Responsable: Carmen · Confección de bodies, conjuntos y polos · Entregas parciales por lote.
+        </p>
+      </article>
+
+      <article class="dna-card">
+        <h2>Registrar nuevo lote</h2>
+
+        <div class="dna-form-row">
+          <div class="dna-field">
+            <label for="pr-art">Artículo</label>
+            <select id="pr-art" [ngModel]="nuevoProductoCodigo()" (ngModelChange)="nuevoProductoCodigo.set($event)">
+              @for (p of store.productos(); track p.codigo) {
+                <option [value]="p.codigo">{{ p.nombre }} · {{ p.codigo }}</option>
+              }
+            </select>
+          </div>
+          <div class="dna-field">
+            <label for="pr-pzas">Cantidad de piezas</label>
+            <input id="pr-pzas" type="number" min="1" [ngModel]="nuevasPiezas()" (ngModelChange)="nuevasPiezas.set(+$event)" />
+          </div>
+        </div>
+
+        <div class="dna-form-row">
+          <div class="dna-field">
+            <label for="pr-tal">Taller</label>
+            <select id="pr-tal" [ngModel]="nuevoTaller()" (ngModelChange)="nuevoTaller.set($event)">
+              <option value="Taller Rosita">Taller Rosita</option>
+              <option value="Taller Gamarra Sur">Taller Gamarra Sur</option>
+            </select>
+          </div>
+          <div class="dna-field">
+            <label for="pr-ent">Entrega prevista</label>
+            <input id="pr-ent" type="date" [ngModel]="nuevaEntrega()" (ngModelChange)="nuevaEntrega.set($event)" />
+          </div>
+        </div>
+
+        <p class="dna-muted">
+          El lote inicia en Corte. Las piezas ingresan al inventario al registrar su recepción.
+        </p>
+
+        <button type="button" class="dna-btn dna-btn-primary dna-btn-full" (click)="crearLote()">
+          Crear lote
+        </button>
+      </article>
+    </div>
+
+    <aside class="dna-col-stack">
+      <article class="dna-card">
+        <h2>Actualizar estado · {{ loteSeleccionado().codigo }}</h2>
+
+        <div class="dna-field">
+          <label for="up-lote">Lote</label>
+          <select id="up-lote" [ngModel]="loteSeleccionadoCodigo()" (ngModelChange)="seleccionarParaRecibir($event)">
+            @for (l of store.lotes(); track l.codigo) {
+              <option [value]="l.codigo">{{ l.codigo }} · {{ l.producto }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="dna-field">
+          <label for="up-est">Nuevo estado</label>
+          <select id="up-est" [ngModel]="estadoNuevo()" (ngModelChange)="estadoNuevo.set($event)">
+            <option value="Corte">Corte</option>
+            <option value="En confección">En confección</option>
+            <option value="Acabado">Acabado</option>
+          </select>
+        </div>
+
+        <div class="dna-field">
+          <label for="up-fecha">Fecha de actualización</label>
+          <input id="up-fecha" type="text" [ngModel]="fechaActualizacion()" (ngModelChange)="fechaActualizacion.set($event)" />
+        </div>
+
+        <button type="button" class="dna-btn dna-btn-primary dna-btn-full" (click)="guardarEstado()">
+          Guardar estado
+        </button>
+
+        <p class="dna-muted">
+          El estado no ingresa stock. Registra la recepción cuando recibas las prendas.
+        </p>
+      </article>
+
+      <article class="dna-card">
+        <h2>Recepción del lote {{ loteSeleccionado().codigo }}</h2>
+
+        <div class="dna-field">
+          <label for="rec-cant">Cantidad recibida</label>
+          <input id="rec-cant" type="number" min="0" [ngModel]="cantidadRecibida()" (ngModelChange)="cantidadRecibida.set(+$event)" />
+        </div>
+
+        <div class="dna-field">
+          <label for="rec-obs">Prendas observadas</label>
+          <input id="rec-obs" type="number" min="0" [ngModel]="prendasObservadas()" (ngModelChange)="prendasObservadas.set(+$event)" />
+        </div>
+
+        <div class="dna-field">
+          <label for="rec-fec">Fecha de recepción</label>
+          <input id="rec-fec" type="text" [ngModel]="fechaRecepcion()" (ngModelChange)="fechaRecepcion.set($event)" />
+        </div>
+
+        <button type="button" class="dna-btn dna-btn-primary dna-btn-full" (click)="registrarRecepcion()">
+          Registrar recepción
+        </button>
+
+        <p class="dna-muted">
+          Al registrar, las piezas buenas entran al inventario y quedan en el Kárdex.
+        </p>
+      </article>
+    </aside>
+  </section>
+</div>

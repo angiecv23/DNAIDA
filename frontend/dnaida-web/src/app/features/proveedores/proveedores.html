@@ -1,0 +1,93 @@
+<div class="dna-page">
+  <div>
+    <p class="dna-overline">ABASTECIMIENTO / PROVEEDORES</p>
+    <app-page-header
+      title="Proveedores"
+      description="Contactos y materiales, siempre a mano."
+      [showDivider]="false" />
+  </div>
+
+  <section class="dna-columns">
+    <article class="dna-card">
+      <h2>Directorio de proveedores</h2>
+
+      <div class="dna-table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>PROVEEDOR</th>
+              <th>MATERIAL Y PRECIO</th>
+              <th>CONTACTO</th>
+              <th>ACCIONES</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (prov of store.proveedores(); track prov.id) {
+              <tr [class.inactive-row]="!prov.activo">
+                <td>
+                  <strong>{{ prov.nombre }}</strong>
+                  @if (!prov.activo) {
+                    <app-badge variant="neutral" style="margin-left: 6px;">Inactivo</app-badge>
+                  }
+                </td>
+                <td>{{ prov.material }} · {{ prov.precioReferencia }}</td>
+                <td>{{ prov.contacto }}{{ prov.telefono ? ' · ' + prov.telefono : '' }}</td>
+                <td>
+                  <div class="row-actions">
+                    <button type="button" class="dna-btn dna-btn-secondary dna-btn-sm" (click)="editar(prov)">
+                      Editar
+                    </button>
+                    <button type="button" class="dna-btn dna-btn-danger dna-btn-sm" (click)="toggleActivo(prov.id)">
+                      {{ prov.activo ? 'Desactivar' : 'Activar' }}
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <p class="dna-muted">
+        Un proveedor con compras registradas se desactiva para no perder el historial.
+      </p>
+    </article>
+
+    <form class="dna-card" (ngSubmit)="guardar()">
+      <div class="form-head">
+        <h2>{{ editandoId() ? 'Editar proveedor' : '+ Nuevo proveedor' }}</h2>
+        @if (editandoId()) {
+          <button type="button" class="dna-btn dna-btn-secondary dna-btn-sm" (click)="limpiar()">Cancelar</button>
+        }
+      </div>
+
+      <div class="dna-field">
+        <label for="pr-nom">Nombre o razón social</label>
+        <input id="pr-nom" name="nombre" type="text" [ngModel]="nombre()" (ngModelChange)="nombre.set($event)" placeholder="Ej. Tejidos Andinos" />
+      </div>
+
+      <div class="dna-field">
+        <label for="pr-ruc">RUC</label>
+        <input id="pr-ruc" name="ruc" type="text" [ngModel]="ruc()" (ngModelChange)="ruc.set($event)" placeholder="11 dígitos" />
+      </div>
+
+      <div class="dna-field">
+        <label for="pr-mat">Material que vende</label>
+        <input id="pr-mat" name="material" type="text" [ngModel]="material()" (ngModelChange)="material.set($event)" placeholder="Tela, hilo, botones…" />
+      </div>
+
+      <div class="dna-field">
+        <label for="pr-con">Contacto y teléfono</label>
+        <input id="pr-con" name="contacto" type="text" [ngModel]="contactoTelefono()" (ngModelChange)="contactoTelefono.set($event)" placeholder="Nombre · 9 dígitos" />
+      </div>
+
+      @if (mensaje()) {
+        <div class="dna-feedback">{{ mensaje() }}</div>
+      }
+
+      <button type="submit" class="dna-btn dna-btn-primary dna-btn-full">
+        {{ editandoId() ? 'Actualizar proveedor' : 'Guardar proveedor' }}
+      </button>
+    </form>
+  </section>
+</div>

@@ -1,10 +1,56 @@
-﻿# DNAIDA
+# DNAIDA
 
-Sistema web de gestion para el negocio D'Naida.
+Sistema web de gestión para el negocio **D'Naida** (Angular 21 + FastAPI + PostgreSQL 18).
 
-## Estructura
+## Estructura del repositorio
 
-- frontend: aplicacion web Angular 21.
-- backend: logica de negocio y API REST.
-- database: base de datos PostgreSQL.
-- pruebas: pruebas funcionales, de rendimiento e integracion.
+- `frontend/dnaida-web`: Aplicación web en **Angular 21** (con Vitest para pruebas unitarias).
+- `backend/dnaida-api`: API REST en **FastAPI** + **SQLAlchemy** (`psycopg2-binary`).
+- `database/`: Respaldo del esquema PostgreSQL (`respaldo_dnaida.sql`).
+- `pruebas/`: Pruebas funcionales, de rendimiento e integración.
+
+---
+
+## Guía rápida para colaboradores
+
+### 1. Base de datos (PostgreSQL 18)
+1. Asegúrate de tener PostgreSQL corriendo en el puerto `5432` (usuario `postgres`, contraseña `postgres`).
+2. Crea la base de datos e importa el esquema inicial:
+   ```powershell
+   createdb -h localhost -p 5432 -U postgres dnaida_db
+   psql -h localhost -p 5432 -U postgres -d dnaida_db -f database/respaldo_dnaida.sql
+   ```
+   > Al iniciar el backend por primera vez, SQLAlchemy crea automáticamente las tablas adicionales (`egreso_caja`, `estructura_costo`) y `app/core/seed.py` inserta los datos iniciales si la base está vacía.
+
+### 2. Backend (`backend/dnaida-api`)
+```powershell
+cd backend/dnaida-api
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+Copy-Item .env.example .env
+uvicorn main:app --host 127.0.0.1 --port 8000 --reload
+```
+- Documentación interactiva (Swagger UI): `http://127.0.0.1:8000/docs`
+- Healthcheck: `GET http://127.0.0.1:8000/api/v1/health`
+
+#### Endpoints principales (`/api/v1`)
+- `/auth`: `POST /login`, `GET /usuarios`
+- `/productos`: CRUD, `/alertas/stock-bajo`, `/ajustes`, `/{id}/kardex`
+- `/clientes` y `/proveedores`: CRUD completo
+- `/ventas`: `GET /`, `POST /` (actualiza stock y registra salida en Kárdex), `GET /{id}`
+- `/caja`: `GET /`, `GET /abierta`, `POST /abrir`, `PUT /{id}/cerrar`, `GET /denominaciones`, `GET /egresos`, `POST /egresos`
+- `/cambios`: `GET /`, `POST /`
+- `/produccion`: `GET /talleres`, `GET /lotes`, `POST /lotes`, `PUT /lotes/{id}/estado`, `POST /lotes/{id}/recepcion`
+- `/costos`: `GET /`, `PUT /{codigo}` (upsert)
+- `/insumos`, `/compras`, `/pedidos-provincia`, `/reportes/resumen`
+
+### 3. Frontend (`frontend/dnaida-web`)
+```powershell
+cd frontend/dnaida-web
+npm install
+npm start
+```
+- Aplicación web: `http://localhost:4200/`
+- Pruebas unitarias: `npm test -- --watch=false`
+- Build de producción: `npm run build`

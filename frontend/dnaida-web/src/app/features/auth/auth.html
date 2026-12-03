@@ -1,1 +1,78 @@
-<p>auth works!</p>
+<div class="login-layout">
+  <section class="login-brand">
+    <div class="brand-content">
+      <div class="brand-header">
+        <span class="brand-name">D'Naida</span>
+        <p class="dna-overline">PEQUEÑOS DETALLES, GRANDES SONRISAS</p>
+        <h1>Tu tienda crece. Tú tienes el control.</h1>
+        <p class="brand-subtitle">
+          Ventas, inventario y cambios en un solo lugar. Más tiempo para lo que importa.
+        </p>
+      </div>
+
+      <div class="benefits-list">
+        @for (item of beneficios; track item.numero) {
+          <article class="benefit-card">
+            <span class="benefit-number">{{ item.numero }}</span>
+            <div>
+              <strong>{{ item.titulo }}</strong>
+              <p>{{ item.detalle }}</p>
+            </div>
+          </article>
+        }
+      </div>
+    </div>
+
+    <p class="dna-overline">GAMARRA · LIMA, PERÚ</p>
+  </section>
+
+  <section class="login-access">
+    <form class="dna-card login-card" (ngSubmit)="ingresar()">
+      <p class="dna-overline">BIENVENIDA A TU TIENDA</p>
+      <h2>Inicia sesión</h2>
+      <p class="dna-muted">Ingresa tus datos para comenzar el día.</p>
+
+      <div class="dna-field">
+        <label for="login-user">Usuario</label>
+        <input
+          id="login-user"
+          name="usuario"
+          type="text"
+          [ngModel]="usuario()"
+          (ngModelChange)="usuario.set($event)"
+          placeholder="Ingresa tu usuario"
+          required
+        />
+      </div>
+
+      <div class="dna-field">
+        <label for="login-pass">Contraseña</label>
+        <input
+          id="login-pass"
+          name="contrasena"
+          type="password"
+          [ngModel]="contrasena()"
+          (ngModelChange)="contrasena.set($event)"
+          placeholder="••••••••"
+          required
+        />
+      </div>
+
+      @if (errorMensaje()) {
+        <div class="dna-feedback dna-feedback-error">{{ errorMensaje() }}</div>
+      }
+
+      <button type="submit" class="dna-btn dna-btn-primary dna-btn-full">
+        Ingresar
+      </button>
+
+      <a routerLink="/login/recuperar" class="dna-text-link">
+        ¿Olvidaste tu contraseña?
+      </a>
+
+      <p class="dna-muted">
+        Acceso exclusivo para el equipo de D’Naida. ¿Necesitas ayuda? Consulta con la administradora de tu tienda.
+      </p>
+    </form>
+  </section>
+</div>

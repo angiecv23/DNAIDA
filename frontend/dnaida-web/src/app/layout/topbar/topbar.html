@@ -1,27 +1,28 @@
 <header class="topbar">
-
   <div class="topbar-left">
     <app-breadcrumb [items]="breadcrumbItems"></app-breadcrumb>
   </div>
 
   <div class="topbar-right">
+    <span class="topbar-date">{{ fechaActual }}</span>
 
-    <div class="cash-status">
+    <a routerLink="/caja" class="cash-status" [class.closed]="!store.cajaAbierta()">
       <span class="status-indicator"></span>
-      <span>{{ estadoCaja }}</span>
-    </div>
+      <span>{{ store.cajaAbierta() ? 'Caja abierta' : 'Caja cerrada' }}</span>
+    </a>
+
+    <a routerLink="/asistente-ia" class="ai-pill" title="Abrir Asistente IA">
+      IA
+    </a>
 
     <div class="user-profile">
       <div class="user-avatar">
-        {{ nombreUsuario.charAt(0) }}
+        {{ store.usuarioActual().charAt(0) }}
       </div>
-
       <div class="user-information">
-        <span class="user-name">{{ nombreUsuario }}</span>
-        <span class="user-role">Administrador</span>
+        <span class="user-name">Hola, {{ store.usuarioActual() }}</span>
+        <span class="user-role">Administradora</span>
       </div>
     </div>
-
   </div>
-
 </header>

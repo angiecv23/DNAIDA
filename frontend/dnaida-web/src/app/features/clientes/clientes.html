@@ -1,0 +1,131 @@
+<div class="dna-page">
+  <div>
+    <p class="dna-overline">GESTIÓN / CLIENTES</p>
+    <app-page-header
+      title="Tus clientas, siempre a la mano."
+      description="Clientes de envíos a provincia: datos, ciudad y agencia para cada pedido."
+      [showDivider]="false" />
+  </div>
+
+  <article class="dna-card">
+    <div class="dna-field">
+      <label for="cli-buscar">Buscar cliente</label>
+      <input
+        id="cli-buscar"
+        type="text"
+        [ngModel]="busqueda()"
+        (ngModelChange)="busqueda.set($event)"
+        placeholder="Nombre, teléfono o ciudad"
+      />
+    </div>
+
+    <div class="dna-table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>CLIENTE</th>
+            <th>CIUDAD / AGENCIA</th>
+            <th>PEDIDOS</th>
+            <th>COMPRADO</th>
+            <th>ACCIONES</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (cli of clientesFiltrados(); track cli.id) {
+            <tr [class.inactive-row]="!cli.activo">
+              <td>
+                <strong>{{ cli.nombre }}</strong>
+                @if (!cli.activo) {
+                  <app-badge variant="neutral" style="margin-left: 8px;">Inactiva</app-badge>
+                }
+                <div class="dna-muted">
+                  {{ cli.negocio ? cli.negocio + ' · ' : '' }}{{ cli.telefono }}
+                </div>
+              </td>
+              <td>{{ cli.ciudad }} · {{ cli.agenciaPreferida }}</td>
+              <td>{{ cli.pedidos }}</td>
+              <td>S/ {{ cli.comprado.toLocaleString('en-US', { minimumFractionDigits: 2 }) }}</td>
+              <td>
+                <div class="row-actions">
+                  <a
+                    [routerLink]="['/pedidos-provinciales/nuevo']"
+                    [queryParams]="{ clienteId: cli.id }"
+                    class="dna-btn dna-btn-primary dna-btn-sm">
+                    Nuevo pedido
+                  </a>
+                  <button type="button" class="dna-btn dna-btn-secondary dna-btn-sm" (click)="editar(cli)">
+                    Editar
+                  </button>
+                  <button type="button" class="dna-btn dna-btn-secondary dna-btn-sm" (click)="toggleActivo(cli.id)">
+                    {{ cli.activo ? 'Desactivar' : 'Activar' }}
+                  </button>
+                </div>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="5" class="dna-muted">No se encontraron clientas con ese criterio.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <p class="dna-muted">
+      Una clienta con pedidos se desactiva en lugar de eliminarse, para no perder su historial. · Datos de ejemplo
+    </p>
+  </article>
+
+  <form class="dna-card" (ngSubmit)="guardar()">
+    <div class="form-head">
+      <h2>{{ editandoId() ? 'Editar clienta' : '+ Nueva clienta' }}</h2>
+      @if (editandoId()) {
+        <button type="button" class="dna-btn dna-btn-secondary dna-btn-sm" (click)="limpiarFormulario()">
+          Cancelar edición
+        </button>
+      }
+    </div>
+
+    <div class="dna-form-row">
+      <div class="dna-field">
+        <label for="cli-nom">Nombre completo</label>
+        <input id="cli-nom" name="nombre" type="text" [ngModel]="nombre()" (ngModelChange)="nombre.set($event)" placeholder="Ej. Julia Mamani" />
+      </div>
+      <div class="dna-field">
+        <label for="cli-tel">Teléfono / WhatsApp</label>
+        <input id="cli-tel" name="telefono" type="text" [ngModel]="telefono()" (ngModelChange)="telefono.set($event)" placeholder="9 dígitos" />
+      </div>
+      <div class="dna-field">
+        <label for="cli-doc">DNI o RUC</label>
+        <input id="cli-doc" name="documento" type="text" [ngModel]="documento()" (ngModelChange)="documento.set($event)" placeholder="Para boleta o factura" />
+      </div>
+    </div>
+
+    <div class="dna-form-row">
+      <div class="dna-field">
+        <label for="cli-neg">Negocio (opcional)</label>
+        <input id="cli-neg" name="negocio" type="text" [ngModel]="negocio()" (ngModelChange)="negocio.set($event)" placeholder="Ej. Bazar Julia" />
+      </div>
+      <div class="dna-field">
+        <label for="cli-ciu">Ciudad</label>
+        <input id="cli-ciu" name="ciudad" type="text" [ngModel]="ciudad()" (ngModelChange)="ciudad.set($event)" placeholder="Ej. Puno" />
+      </div>
+      <div class="dna-field">
+        <label for="cli-ag">Agencia preferida</label>
+        <select id="cli-ag" name="agencia" [ngModel]="agenciaPreferida()" (ngModelChange)="agenciaPreferida.set($event)">
+          <option value="Shalom">Shalom</option>
+          <option value="Olva Courier">Olva Courier</option>
+          <option value="Marvisur">Marvisur</option>
+        </select>
+      </div>
+    </div>
+
+    @if (mensaje()) {
+      <div class="dna-feedback">{{ mensaje() }}</div>
+    }
+
+    <button type="submit" class="dna-btn dna-btn-primary dna-btn-full">
+      {{ editandoId() ? 'Actualizar clienta' : 'Guardar clienta' }}
+    </button>
+  </form>
+</div>
