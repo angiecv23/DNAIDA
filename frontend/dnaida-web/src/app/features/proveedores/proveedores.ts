@@ -26,8 +26,8 @@ export class Proveedores {
     this.editandoId.set(prov.id);
     this.nombre.set(prov.nombre);
     this.ruc.set(prov.ruc);
-    this.material.set(`${prov.material} · ${prov.precioReferencia}`);
-    this.contactoTelefono.set(`${prov.contacto} · ${prov.telefono}`);
+    this.material.set(`${prov.material} - ${prov.precioReferencia}`);
+    this.contactoTelefono.set(`${prov.contacto} - ${prov.telefono}`);
     this.mensaje.set('');
   }
 
@@ -44,8 +44,8 @@ export class Proveedores {
       this.mensaje.set('Ingresa el nombre del proveedor y el material que vende.');
       return;
     }
-    const [mat, precio] = this.material().split('·').map(s => s.trim());
-    const [contacto, telefono] = this.contactoTelefono().split('·').map(s => s.trim());
+    const [mat, precio] = this.material().split('-').map(s => s.trim());
+    const [contacto, telefono] = this.contactoTelefono().split('-').map(s => s.trim());
 
     this.store.guardarProveedor(
       {

@@ -30,8 +30,8 @@
                     <app-badge variant="neutral" style="margin-left: 6px;">Inactivo</app-badge>
                   }
                 </td>
-                <td>{{ prov.material }} · {{ prov.precioReferencia }}</td>
-                <td>{{ prov.contacto }}{{ prov.telefono ? ' · ' + prov.telefono : '' }}</td>
+                <td>{{ prov.material }} - {{ prov.precioReferencia }}</td>
+                <td>{{ prov.contacto }}{{ prov.telefono ? ' - ' + prov.telefono : '' }}</td>
                 <td>
                   <div class="row-actions">
                     <button type="button" class="dna-btn dna-btn-secondary dna-btn-sm" (click)="editar(prov)">

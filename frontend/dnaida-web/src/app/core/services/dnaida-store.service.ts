@@ -27,211 +27,47 @@ import {
 @Injectable({ providedIn: 'root' })
 export class DnaidaStoreService {
   private http = inject(HttpClient);
-  readonly apiUrl = 'http://localhost:8000/api/v1';
+  readonly apiUrl = 'https://dnaida.onrender.com/api/v1';
 
   readonly backendConectado = signal(false);
-  readonly cajaIdActual = signal<number>(1);
+  readonly cajaIdActual = signal<number>(0);
   readonly productoIdMap = signal<Record<string, number>>({});
   readonly clienteIdMap = signal<Record<string, number>>({});
   readonly proveedorIdMap = signal<Record<string, number>>({});
 
   readonly usuarioActual = signal('Naida');
-  readonly cajaAbierta = signal(true);
-  readonly montoApertura = signal(50.0);
-  readonly cierreAnterior = signal(50.0);
+  readonly cajaAbierta = signal(false);
+  readonly montoApertura = signal(0);
+  readonly cierreAnterior = signal(0);
   readonly observacionApertura = signal('');
 
-  readonly productos = signal<ProductoCatalogo[]>([
-    {
-      codigo: 'BD-001',
-      nombre: 'Body de algodón',
-      tallas: ['3 meses', '6 meses', '9 meses', '12 meses'],
-      colores: ['Rosa', 'Celeste', 'Blanco', 'Beige'],
-      tallaPorDefecto: '6 meses',
-      colorPorDefecto: 'Rosa',
-      stock: 18,
-      stockMinimo: 5,
-      precioUnidad: 29,
-      precioMayor: 25,
-      precioDocena: 22
-    },
-    {
-      codigo: 'CJ-002',
-      nombre: 'Conjunto osito',
-      tallas: ['6 meses', '12 meses', '18 meses'],
-      colores: ['Beige', 'Crema', 'Rosa'],
-      tallaPorDefecto: '12 meses',
-      colorPorDefecto: 'Beige',
-      stock: 3,
-      stockMinimo: 5,
-      precioUnidad: 59,
-      precioMayor: 53,
-      precioDocena: 48
-    },
-    {
-      codigo: 'PL-003',
-      nombre: 'Polo arcoíris',
-      tallas: ['Talla 2', 'Talla 4', 'Talla 6'],
-      colores: ['Rosa', 'Blanco', 'Lila'],
-      tallaPorDefecto: 'Talla 4',
-      colorPorDefecto: 'Rosa',
-      stock: 2,
-      stockMinimo: 5,
-      precioUnidad: 22,
-      precioMayor: 20,
-      precioDocena: 19
-    },
-    {
-      codigo: 'PJ-004',
-      nombre: 'Pijama estrellas',
-      tallas: ['Talla 2', 'Talla 4', 'Talla 6'],
-      colores: ['Celeste', 'Rosa', 'Crema'],
-      tallaPorDefecto: 'Talla 2',
-      colorPorDefecto: 'Celeste',
-      stock: 1,
-      stockMinimo: 5,
-      precioUnidad: 39,
-      precioMayor: 34,
-      precioDocena: 30
-    },
-    {
-      codigo: 'BD-014',
-      nombre: 'Body premium',
-      tallas: ['6 meses', '9 meses', '12 meses'],
-      colores: ['Crema', 'Rosa', 'Beige'],
-      tallaPorDefecto: '9 meses',
-      colorPorDefecto: 'Crema',
-      stock: 18,
-      stockMinimo: 5,
-      precioUnidad: 36,
-      precioMayor: 32,
-      precioDocena: 28
-    }
-  ]);
+  readonly productos = signal<ProductoCatalogo[]>([]);
 
-  readonly boletas = signal<BoletaVenta[]>([
-    {
-      numero: 'B001-00128',
-      fecha: '16/11/2026',
-      hora: '10:32',
-      tipoVenta: 'En el momento',
-      nivel: 'Por mayor',
-      precioEtiqueta: 'Precio 3 aplicado automáticamente',
-      metodoPago: 'Yape',
-      estado: 'Emitida',
-      total: 128,
-      piezas: 4,
-      items: [
-        { codigo: 'BD-001', nombre: 'Body de algodón', talla: '6 meses', color: 'Rosa', cantidad: 3, precioUnitario: 25, subtotal: 75 },
-        { codigo: 'CJ-002', nombre: 'Conjunto osito', talla: '12 meses', color: 'Beige', cantidad: 1, precioUnitario: 53, subtotal: 53 }
-      ]
-    }
-  ]);
+  readonly boletas = signal<BoletaVenta[]>([]);
 
-  readonly cambios = signal<CambioRegistro[]>([
-    {
-      codigo: 'C-00016',
-      fecha: '16 de noviembre de 2026 · 11:05',
-      boletaOriginal: 'B001-00128',
-      prendaDevuelta: { codigo: 'BD-001', nombre: 'Body de algodón', talla: '6 meses', color: 'Rosa', precioPagado: 25 },
-      prendaEntregada: { codigo: 'BD-014', nombre: 'Body premium', talla: '9 meses', color: 'Crema', precioVigente: 32 },
-      nivelConservado: 'Por mayor · Precio 3',
-      diferencia: 7
-    }
-  ]);
+  readonly cambios = signal<CambioRegistro[]>([]);
 
-  readonly kardex = signal<MovimientoKardex[]>([
-    { id: 'K-1', productoCodigo: 'BD-001', fecha: '16/11 · 11:05', tipo: 'Cambio', cantidadTexto: '+1', saldo: 18, motivo: 'Devolución · C-00016' },
-    { id: 'K-2', productoCodigo: 'BD-001', fecha: '16/11 · 10:32', tipo: 'Salida', cantidadTexto: '−3', saldo: 17, motivo: 'Venta · B001-00128' }
-  ]);
+  readonly kardex = signal<MovimientoKardex[]>([]);
 
-  readonly denominacionesIniciales = signal<DenominacionCaja[]>([
-    { id: 'd20', etiqueta: 'Billete S/ 20', valor: 20, cantidad: 1 },
-    { id: 'd10', etiqueta: 'Billete S/ 10', valor: 10, cantidad: 2 },
-    { id: 'd5', etiqueta: 'Moneda S/ 5', valor: 5, cantidad: 1 },
-    { id: 'd2', etiqueta: 'Moneda S/ 2', valor: 2, cantidad: 2 },
-    { id: 'd1', etiqueta: 'Moneda S/ 1', valor: 1, cantidad: 0 },
-    { id: 'd050', etiqueta: 'Moneda S/ 0.50', valor: 0.5, cantidad: 2 }
-  ]);
+  readonly denominacionesIniciales = signal<DenominacionCaja[]>([]);
 
-  readonly egresos = signal<EgresoCaja[]>([
-    { id: 'EG-1', hora: '09:15', concepto: 'Luz', detalle: 'Recibo noviembre · Luz del Sur', importe: 30, pagadoCon: 'Efectivo de caja', responsable: 'Naida' },
-    { id: 'EG-2', hora: '12:40', concepto: 'Taller', detalle: 'Pasajes para recoger lote · Taller Rosita', importe: 15, pagadoCon: 'Efectivo de caja', responsable: 'Naida' }
-  ]);
+  readonly egresos = signal<EgresoCaja[]>([]);
 
-  readonly clientes = signal<Cliente[]>([
-    { id: 'CL-1', nombre: 'Rosa Quispe', telefono: '987 654 321', documento: '10452389011', negocio: 'Comercial Rosita', ciudad: 'Arequipa', agenciaPreferida: 'Shalom', pedidos: 3, comprado: 10860, activo: true },
-    { id: 'CL-2', nombre: 'Luz Ramos', telefono: '986 220 114', documento: '44219873', negocio: '', ciudad: 'Piura', agenciaPreferida: 'Olva Courier', pedidos: 2, comprado: 8800, activo: true },
-    { id: 'CL-3', nombre: 'Eva Torres', telefono: '985 310 778', documento: '41827364', negocio: 'Novedades Eva', ciudad: 'Trujillo', agenciaPreferida: 'Shalom', pedidos: 2, comprado: 6600, activo: true }
-  ]);
+  readonly clientes = signal<Cliente[]>([]);
 
-  readonly pedidosProvincia = signal<PedidoProvincia[]>([
-    {
-      id: 'PV-0024',
-      clienteId: 'CL-1',
-      clienteNombre: 'Rosa Quispe',
-      clienteTelefono: '987 654 321',
-      negocio: 'Comercial Rosita',
-      destino: 'Arequipa',
-      articulo: 'Body de algodón',
-      precioPorPieza: 22,
-      piezasRosa: 100,
-      piezasCeleste: 100,
-      piezasTotal: 200,
-      taller: 'Taller Rosita',
-      responsable: 'Carmen',
-      agencia: 'Shalom',
-      modalidad: 'Recojo en agencia',
-      pasaje: 60,
-      formaPago: 'Contra entrega',
-      adelanto: 0,
-      totalConEnvio: 4460,
-      estado: 'Enviado',
-      fechaCreacion: '13/11/2026',
-      fotoAbordaje: 'abordaje_PV-0024.jpg · 16/11',
-      seguimiento: [
-        { estado: 'Cotizado', fecha: '13/11 · 09:20', detalle: 'Presupuesto inicial' },
-        { estado: 'Enviado', fecha: '16/11 · 09:40 · Shalom', detalle: 'Despachado en agencia' }
-      ]
-    }
-  ]);
+  readonly pedidosProvincia = signal<PedidoProvincia[]>([]);
 
-  readonly proveedores = signal<Proveedor[]>([
-    { id: 'PR-1', nombre: 'Textiles Sol', ruc: '20541239801', material: 'Tela jersey', precioReferencia: 'S/ 18.00 / m', contacto: 'María', telefono: '987 111 220', activo: true },
-    { id: 'PR-2', nombre: 'Telas Gamarra', ruc: '20601984312', material: 'Algodón', precioReferencia: 'S/ 19.50 / m', contacto: 'Lucía', telefono: '987 222 330', activo: true },
-    { id: 'PR-3', nombre: 'Tejidos Andinos', ruc: '20498761230', material: 'Tela jersey', precioReferencia: 'S/ 20.00 / m', contacto: 'Pedro', telefono: '987 444 550', activo: true },
-    { id: 'PR-4', nombre: 'Hilos Perú', ruc: '20512894409', material: 'Hilo', precioReferencia: 'S/ 5.00 / cono', contacto: 'José', telefono: '987 333 440', activo: true }
-  ]);
+  readonly proveedores = signal<Proveedor[]>([]);
 
-  readonly cotizaciones = signal<CotizacionProveedor[]>([
-    { id: 'COT-1', proveedor: 'Textiles Sol', material: 'Tela jersey de algodón', precioUnitario: 18.0, cantidad: 50, unidad: 'm', total: 900, masBarato: true },
-    { id: 'COT-2', proveedor: 'Telas Gamarra', material: 'Tela jersey de algodón', precioUnitario: 19.5, cantidad: 50, unidad: 'm', total: 975 },
-    { id: 'COT-3', proveedor: 'Tejidos Andinos', material: 'Tela jersey de algodón', precioUnitario: 20.0, cantidad: 50, unidad: 'm', total: 1000 }
-  ]);
+  readonly cotizaciones = signal<CotizacionProveedor[]>([]);
 
-  readonly compras = signal<CompraMaterial[]>([
-    { id: 'CM-1', fecha: '15/11/2026', material: 'Hilo rosa', modalidad: 'Por menor', color: 'Rosa', cantidad: 12, unidad: 'conos', precioUnitario: 5.0, total: 60, proveedor: 'Hilos Perú' }
-  ]);
+  readonly compras = signal<CompraMaterial[]>([]);
 
-  readonly costosPrecios = signal<EstructuraCosto[]>([
-    { codigo: 'BD-001', articulo: 'Body algodón', tela: 8.0, hilo: 0.5, taller: 5.0, otros: 1.5, precio1: 29.0, precio3: 25.0, precio2: 22.0 },
-    { codigo: 'CJ-002', articulo: 'Conjunto osito', tela: 16.0, hilo: 1.0, taller: 10.0, otros: 3.0, precio1: 59.0, precio3: 53.0, precio2: 48.0 },
-    { codigo: 'PL-003', articulo: 'Polo arcoíris', tela: 8.0, hilo: 0.4, taller: 4.0, otros: 0.6, precio1: 22.0, precio3: 20.0, precio2: 19.0 },
-    { codigo: 'PJ-004', articulo: 'Pijama estrellas', tela: 11.0, hilo: 0.8, taller: 7.0, otros: 1.2, precio1: 39.0, precio3: 34.0, precio2: 30.0 }
-  ]);
+  readonly costosPrecios = signal<EstructuraCosto[]>([]);
 
-  readonly lotes = signal<LoteProduccion[]>([
-    { codigo: 'L-031', producto: 'Body de algodón rosa', productoCodigo: 'BD-001', piezas: 30, estado: 'Recibido', entregaPrevista: '14/11', taller: 'Taller Rosita', responsable: 'Carmen' },
-    { codigo: 'L-032', producto: 'PV-0024 · Body rosa y celeste', productoCodigo: 'BD-001', piezas: 200, estado: 'Recibido', entregaPrevista: '15/11', taller: 'Taller Rosita', responsable: 'Carmen' },
-    { codigo: 'L-033', producto: 'Polo arcoíris talla 4', productoCodigo: 'PL-003', piezas: 24, estado: 'En confección', entregaPrevista: '20/11', taller: 'Taller Rosita', responsable: 'Carmen' },
-    { codigo: 'L-034', producto: 'Conjunto osito 12 meses', productoCodigo: 'CJ-002', piezas: 12, estado: 'Corte', entregaPrevista: '23/11', taller: 'Taller Rosita', responsable: 'Carmen' }
-  ]);
+  readonly lotes = signal<LoteProduccion[]>([]);
 
-  readonly sugerenciasIA = signal<SugerenciaIA[]>([
-    { id: 'IA-1', productoCodigo: 'PL-003', titulo: 'Polo arcoíris · Rosa · Talla 4', stockActual: 2, sugerenciaPiezas: 24, materialEstimado: 'Tela e hilo estimados', costoEstimado: 180 },
-    { id: 'IA-2', productoCodigo: 'PJ-004', titulo: 'Pijama estrellas · Celeste · Talla 2', stockActual: 1, sugerenciaPiezas: 24, materialEstimado: 'Tela e hilo estimados', costoEstimado: 310 },
-    { id: 'IA-3', productoCodigo: 'CJ-002', titulo: 'Conjunto osito · Beige · 12 meses', stockActual: 3, sugerenciaPiezas: 12, materialEstimado: 'Tela e hilo estimados', costoEstimado: 210 }
-  ]);
+  readonly sugerenciasIA = signal<SugerenciaIA[]>([]);
 
   constructor() {
     this.cargarDesdeApi();
@@ -274,7 +110,7 @@ export class DnaidaStoreService {
         this.productoIdMap.set(prodMap);
       }
 
-      if (res.costos?.length) {
+      if (Array.isArray(res.costos)) {
         this.costosPrecios.set(
           res.costos.map(c => ({
             codigo: c.codigo,
@@ -337,8 +173,12 @@ export class DnaidaStoreService {
 
       if (res.cajaAbierta) {
         this.cajaAbierta.set(true);
-        this.cajaIdActual.set(res.cajaAbierta.id_caja_realizacion);
-        this.montoApertura.set(Number(res.cajaAbierta.monto_inicial ?? 50));
+        this.cajaIdActual.set(Number(res.cajaAbierta.id_caja_realizacion));
+        this.montoApertura.set(Number(res.cajaAbierta.monto_inicial ?? 0));
+      } else {
+        this.cajaAbierta.set(false);
+        this.cajaIdActual.set(0);
+        this.montoApertura.set(0);
       }
 
       if (res.egresos) {
@@ -355,7 +195,7 @@ export class DnaidaStoreService {
         );
       }
 
-      if (res.ventas?.length) {
+      if (Array.isArray(res.ventas)) {
         this.boletas.set(
           res.ventas.map(v => {
             const piezas = (v.detalles ?? []).reduce((s: number, d: any) => s + (d.cantidad_piezas || 0), 0);
@@ -386,7 +226,7 @@ export class DnaidaStoreService {
         );
       }
 
-      if (res.lotes?.length) {
+      if (Array.isArray(res.lotes)) {
         this.lotes.set(
           res.lotes.map(l => ({
             codigo: l.id_lote,
