@@ -3,8 +3,9 @@ from sqlalchemy.orm import Session
 from typing import List
 from decimal import Decimal
 from app.core.database import get_db
-from app.models.models import Venta, DetalleVenta, Producto, CajaRealizacion, AjusteInventario
+from app.models.models import Venta, DetalleVenta, Producto, CajaRealizacion, AjusteInventario, EstructuraCosto
 from app.schemas.venta import VentaCreate, VentaResponse, DetalleVentaResponse
+from app.patterns.pricing_strategy import CalculadoraPrecioContext, resolver_estrategia_venta
 
 router = APIRouter()
 
@@ -32,8 +33,19 @@ def registrar_venta(venta_in: VentaCreate, db: Session = Depends(get_db)):
                 detail=f"Stock insuficiente para '{producto.nombre}'. Disponible: {producto.stock_actual}"
             )
 
-        precio_aplicado = item.precio_unitario if item.precio_unitario is not None else producto.precio_venta
-        sub_total = precio_aplicado * item.cantidad_piezas
+        if item.precio_unitario is not None:
+            precio_aplicado = item.precio_unitario
+            sub_total = precio_aplicado * item.cantidad_piezas
+        else:
+            costo = db.query(EstructuraCosto).filter(EstructuraCosto.articulo == producto.nombre).first()
+            estrategia = resolver_estrategia_venta(item.modalidad, item.cantidad_piezas)
+            calculadora = CalculadoraPrecioContext(estrategia)
+            precio_aplicado, sub_total = calculadora.calcular_subtotal(
+                cantidad=item.cantidad_piezas,
+                precio_unidad=producto.precio_venta,
+                precio_mayor=costo.precio3 if costo else None,
+                precio_docena=costo.precio2 if costo else None,
+            )
         total_venta += sub_total
 
         # Descontar stock automáticamente

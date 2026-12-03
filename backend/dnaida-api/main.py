@@ -18,7 +18,8 @@ from app.api.v1.endpoints import (
     produccion,
     costos,
     auth,
-    reportes
+    reportes,
+    asistente
 )
 
 Base.metadata.create_all(bind=engine)
@@ -53,6 +54,7 @@ app.include_router(pedidos_provincia.router, prefix="/api/v1/pedidos-provincia",
 app.include_router(produccion.router, prefix="/api/v1/produccion", tags=["Producción y Taller"])
 app.include_router(costos.router, prefix="/api/v1/costos", tags=["Costos y Precios"])
 app.include_router(reportes.router, prefix="/api/v1/reportes", tags=["Reportes"])
+app.include_router(asistente.router, prefix="/api/v1/asistente", tags=["Asistente IA"])
 
 @app.get("/")
 def inicio():

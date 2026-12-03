@@ -43,7 +43,12 @@ uvicorn main:app --host 127.0.0.1 --port 8000 --reload
 - `/cambios`: `GET /`, `POST /`
 - `/produccion`: `GET /talleres`, `GET /lotes`, `POST /lotes`, `PUT /lotes/{id}/estado`, `POST /lotes/{id}/recepcion`
 - `/costos`: `GET /`, `PUT /{codigo}` (upsert)
-- `/insumos`, `/compras`, `/pedidos-provincia`, `/reportes/resumen`
+- `/insumos`, `/compras`, `/pedidos-provincia`, `/reportes/resumen`, `/reportes/generar/{tipo}`
+- `/asistente`: `POST /preguntar` (Gemini + PostgreSQL anti-alucinación), `POST /proveedores/consultar-whatsapp`, `GET /whatsapp/mensajes`
+
+#### Variables opcionales para IA y WhatsApp (`.env`)
+- `GEMINI_API_KEY`: clave de [Google AI Studio](https://aistudio.google.com/apikey) (`GEMINI_MODEL=gemini-3.5-flash-lite`). Si se deja vacía, funciona en modo local con datos reales de PostgreSQL.
+- `WHATSAPP_MODE=link`: genera enlaces directos `https://wa.me/...` sin costo (puede cambiarse a `twilio` o `meta` con credenciales de cuenta verificada).
 
 ### 3. Frontend (`frontend/dnaida-web`)
 ```powershell
