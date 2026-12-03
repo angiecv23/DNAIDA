@@ -1,6 +1,8 @@
-import { Component, inject, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { catchError, of } from 'rxjs';
 import { PageHeader } from '../../shared/components/page-header/page-header';
 import { DnaidaStoreService } from '../../core/services/dnaida-store.service';
 
@@ -11,44 +13,81 @@ import { DnaidaStoreService } from '../../core/services/dnaida-store.service';
   templateUrl: './asistente-ia.html',
   styleUrl: './asistente-ia.scss'
 })
-export class AsistenteIa {
+export class AsistenteIa implements OnInit {
   readonly store = inject(DnaidaStoreService);
+  private http = inject(HttpClient);
 
-  pregunta = signal('¿Cuánta tela jersey rosa necesito para 24 polos talla 4?');
+  pregunta = signal('¿Cuál es el stock actual de los productos?');
   respuesta = signal('');
+  motorActivo = signal('');
+  cargando = signal(false);
+
+  proveedorIdWa = signal<number>(1);
+  materialWa = signal('Tela jersey 30/1');
+  estadoWa = signal('');
+  whatsappUrl = signal('');
+  mensajesWa = signal<any[]>([]);
 
   readonly ejemplos = [
-    '¿Qué producto se vende más?',
-    '¿Qué proveedor me conviene?',
-    '¿Cuánto gané esta semana?'
+    '¿Cuál es el stock actual de los productos?',
+    '¿Qué proveedores e insumos tenemos registrados?',
+    'Dame un reporte resumen de ventas',
+    '¿Cuánto cuesta el dólar en Marte?'
   ];
+
+  ngOnInit(): void {
+    this.cargarMensajesWhatsApp();
+  }
 
   preguntar(texto?: string): void {
     const q = (texto ?? this.pregunta()).trim();
     if (!q) return;
     this.pregunta.set(q);
+    this.cargando.set(true);
 
-    const lower = q.toLowerCase();
-    if (lower.includes('tela') || lower.includes('24 polos')) {
-      this.respuesta.set(
-        'Para 24 polos talla 4 necesitas aproximadamente 10 metros de tela jersey (estimado S/ 180.00 con Textiles Sol) y 2 conos de hilo rosa.'
-      );
-    } else if (lower.includes('vende más') || lower.includes('vende mas')) {
-      this.respuesta.set(
-        'El producto con mayor rotación esta semana es Body de algodón (BD-001) en nivel Por mayor (Precio 3: S/ 25.00).'
-      );
-    } else if (lower.includes('proveedor')) {
-      this.respuesta.set(
-        'Textiles Sol ofrece el mejor precio actual para tela jersey de algodón: S/ 18.00 / m (S/ 75.00 más económico por 50 m frente a Telas Gamarra).'
-      );
-    } else if (lower.includes('gané') || lower.includes('gane') || lower.includes('semana')) {
-      this.respuesta.set(
-        'La utilidad bruta estimada de la semana es S/ 1,580.00 sobre S/ 3,511.00 en ventas registradas.'
-      );
-    } else {
-      this.respuesta.set(
-        `Consulta registrada: "${q}". Tienes ${this.store.productosBajoStock().length} productos con stock bajo listos para planificar reposición.`
-      );
-    }
+    this.http
+      .post<{ respuesta: string; proveedor: string }>(`${this.store.apiUrl}/asistente/preguntar`, { pregunta: q })
+      .pipe(
+        catchError(() =>
+          of({
+            proveedor: 'Fallback offline',
+            respuesta: `Sin conexión al backend. Stock bajo local: ${this.store.productosBajoStock().length} productos.`
+          })
+        )
+      )
+      .subscribe(res => {
+        this.respuesta.set(res.respuesta);
+        this.motorActivo.set(res.proveedor);
+        this.cargando.set(false);
+      });
+  }
+
+  consultarProveedorWhatsApp(): void {
+    const provId = Number(this.proveedorIdWa());
+    const mat = this.materialWa().trim();
+    if (!provId || !mat) return;
+
+    this.estadoWa.set('Enviando consulta...');
+    this.http
+      .post<any>(`${this.store.apiUrl}/asistente/proveedores/consultar-whatsapp`, {
+        proveedor_id: provId,
+        material: mat
+      })
+      .pipe(catchError(err => of({ estado: 'ERROR', detalle: err?.error?.detail || 'No se pudo conectar al backend' })))
+      .subscribe(res => {
+        this.estadoWa.set(`${res.estado}: ${res.detalle}`);
+        this.whatsappUrl.set(res.whatsapp_url || '');
+        if (res.whatsapp_url) {
+          window.open(res.whatsapp_url, '_blank', 'noopener');
+        }
+        this.cargarMensajesWhatsApp();
+      });
+  }
+
+  cargarMensajesWhatsApp(): void {
+    this.http
+      .get<any[]>(`${this.store.apiUrl}/asistente/whatsapp/mensajes`)
+      .pipe(catchError(() => of([])))
+      .subscribe(lista => this.mensajesWa.set(lista || []));
   }
 }

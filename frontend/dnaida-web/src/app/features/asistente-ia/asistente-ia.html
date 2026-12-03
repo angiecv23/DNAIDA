@@ -3,7 +3,7 @@
     <p class="dna-overline">ASISTENTE IA</p>
     <app-page-header
       title="Asistente IA"
-      description="Sugerencias para comprar y producir con criterio."
+      description="Consultas reales a PostgreSQL con Gemini y cotizaciones a proveedores por WhatsApp."
       [showDivider]="false" />
   </div>
 
@@ -12,7 +12,7 @@
       <div class="ai-greeting">
         <strong>Hola, {{ store.usuarioActual() }}. Planifiquemos tu próxima compra.</strong>
         <p class="dna-muted">
-          Estas sugerencias se basan en el stock de muestra. Revisa cantidades, precios y disponibilidad antes de comprar.
+          Sugerencias basadas en el stock actual. También puedes consultar directamente a proveedores por WhatsApp.
         </p>
       </div>
 
@@ -44,6 +44,37 @@
           </div>
         </div>
       }
+
+      <hr style="margin: 16px 0; opacity: 0.15;" />
+      <h3 style="margin-bottom: 8px;">Cotizar a proveedor vía WhatsApp (Meta Cloud API)</h3>
+      <div class="dna-field">
+        <label for="wa-prov">Proveedor (ID)</label>
+        <select id="wa-prov" [ngModel]="proveedorIdWa()" (ngModelChange)="proveedorIdWa.set(+$event)">
+          @for (p of store.proveedores(); track p.id; let idx = $index) {
+            <option [value]="idx + 1">{{ p.nombre }} · {{ p.telefono }}</option>
+          }
+        </select>
+      </div>
+      <div class="dna-field">
+        <label for="wa-mat">Material o insumo a cotizar</label>
+        <input id="wa-mat" type="text" [ngModel]="materialWa()" (ngModelChange)="materialWa.set($event)" />
+      </div>
+      <button type="button" class="dna-btn dna-btn-secondary dna-btn-full" (click)="consultarProveedorWhatsApp()">
+        Enviar consulta WhatsApp
+      </button>
+      @if (estadoWa()) {
+        <p class="dna-muted" style="margin-top: 8px; font-size: 12px;">{{ estadoWa() }}</p>
+      }
+      @if (whatsappUrl()) {
+        <a
+          [href]="whatsappUrl()"
+          target="_blank"
+          rel="noopener"
+          class="dna-btn dna-btn-primary dna-btn-full"
+          style="margin-top: 8px; text-align: center;">
+          Abrir chat en WhatsApp
+        </a>
+      }
     </article>
 
     <aside class="dna-card">
@@ -55,18 +86,18 @@
           id="ai-q"
           [ngModel]="pregunta()"
           (ngModelChange)="pregunta.set($event)"
-          placeholder="Escribe tu consulta sobre stock, telas o ventas...">
+          placeholder="Escribe tu consulta sobre stock, cotizaciones, proveedores o ventas...">
         </textarea>
       </div>
 
-      <button type="button" class="dna-btn dna-btn-primary dna-btn-full" (click)="preguntar()">
-        Preguntar
+      <button type="button" class="dna-btn dna-btn-primary dna-btn-full" [disabled]="cargando()" (click)="preguntar()">
+        {{ cargando() ? 'Consultando BD...' : 'Preguntar' }}
       </button>
 
       @if (respuesta()) {
         <div class="ai-greeting">
-          <strong>Respuesta</strong>
-          <p>{{ respuesta() }}</p>
+          <strong>Respuesta @if (motorActivo()) { <small class="dna-muted">({{ motorActivo() }})</small> }</strong>
+          <p style="white-space: pre-line;">{{ respuesta() }}</p>
         </div>
       }
 
@@ -78,6 +109,17 @@
           }
         </div>
       </div>
+
+      @if (mensajesWa().length > 0) {
+        <div style="margin-top: 16px;">
+          <strong style="font-size: 13px;">Historial WhatsApp Proveedores</strong>
+          @for (m of mensajesWa().slice(0, 4); track m.id_mensaje) {
+            <p class="dna-muted" style="font-size: 12px; margin-top: 4px;">
+              [{{ m.direccion }} · {{ m.estado }}] {{ m.telefono }}: {{ m.contenido }}
+            </p>
+          }
+        </div>
+      }
     </aside>
   </section>
 </div>

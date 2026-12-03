@@ -1,0 +1,255 @@
+import os
+from typing import Optional
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from fastapi.responses import PlainTextResponse
+from pydantic import BaseModel
+from sqlalchemy.orm import Session
+from sqlalchemy.sql import func
+from app.core.database import get_db
+from app.models.models import (
+    Producto,
+    Venta,
+    Compra,
+    EstructuraCosto,
+    Insumos,
+    Proveedor,
+    InsumosHasProveedor,
+    MensajeWhatsApp,
+)
+from app.patterns.ia_adapter import obtener_asistente_ia
+from app.patterns.whatsapp_adapter import obtener_whatsapp_adapter
+
+router = APIRouter()
+
+
+class PreguntaIARequest(BaseModel):
+    pregunta: str
+
+
+class ConsultaWhatsAppRequest(BaseModel):
+    proveedor_id: int
+    material: str
+    mensaje_personalizado: Optional[str] = None
+
+
+def construir_contexto_bd(db: Session) -> dict:
+    productos = db.query(Producto).order_by(Producto.nombre).all()
+    costos = db.query(EstructuraCosto).order_by(EstructuraCosto.codigo).all()
+    insumos = db.query(Insumos).order_by(Insumos.nombre).all()
+    proveedores = db.query(Proveedor).order_by(Proveedor.nombre).all()
+    relaciones = db.query(InsumosHasProveedor).all()
+    mensajes_wa = db.query(MensajeWhatsApp).order_by(MensajeWhatsApp.id_mensaje.desc()).limit(15).all()
+
+    ventas_total = db.query(func.coalesce(func.sum(Venta.total), 0)).scalar()
+    compras_total = db.query(func.coalesce(func.sum(Compra.total), 0)).scalar()
+    total_ventas_count = db.query(Venta).count()
+    stock_bajo_count = db.query(Producto).filter(Producto.stock_actual <= Producto.stock_minimo).count()
+
+    return {
+        "resumen": {
+            "ventas_total": float(ventas_total or 0),
+            "compras_total": float(compras_total or 0),
+            "total_ventas_count": total_ventas_count,
+            "stock_bajo_count": stock_bajo_count,
+        },
+        "productos": [
+            {
+                "id_producto": p.id_producto,
+                "nombre": p.nombre,
+                "talla": p.talla,
+                "color": p.color,
+                "stock_actual": p.stock_actual or 0,
+                "stock_minimo": p.stock_minimo or 0,
+                "precio_venta": float(p.precio_venta or 0),
+            }
+            for p in productos
+        ],
+        "estructura_costo": [
+            {
+                "codigo": c.codigo,
+                "articulo": c.articulo,
+                "tela": float(c.tela or 0),
+                "hilo": float(c.hilo or 0),
+                "taller": float(c.taller or 0),
+                "otros": float(c.otros or 0),
+                "precio_unidad": float(c.precio1 or 0),
+                "precio_mayor": float(c.precio3 or 0),
+                "precio_docena": float(c.precio2 or 0),
+            }
+            for c in costos
+        ],
+        "insumos": [
+            {
+                "id_insumo": i.id_insumo,
+                "nombre": i.nombre,
+                "unidad": i.unidad_medida,
+                "stock_actual": float(i.stock_actual or 0),
+                "precio_por_unidad": float(i.precio_por_unidad or 0),
+            }
+            for i in insumos
+        ],
+        "proveedores": [
+            {
+                "id_proveedor": pr.id_proveedor,
+                "nombre": pr.nombre,
+                "telefono": pr.telefono,
+                "material": pr.material,
+            }
+            for pr in proveedores
+        ],
+        "insumos_por_proveedor": [
+            {"insumos_id": r.insumos_id, "proveedor_id": r.proveedor_id}
+            for r in relaciones
+        ],
+        "mensajes_whatsapp": [
+            {
+                "id_mensaje": m.id_mensaje,
+                "proveedor_id": m.proveedor_id,
+                "telefono": m.telefono,
+                "direccion": m.direccion,
+                "contenido": m.contenido,
+                "estado": m.estado,
+                "fecha": m.fecha.isoformat() if m.fecha else None,
+            }
+            for m in mensajes_wa
+        ],
+    }
+
+
+@router.post("/preguntar")
+def consultar_asistente(datos: PreguntaIARequest, db: Session = Depends(get_db)):
+    contexto = construir_contexto_bd(db)
+    asistente = obtener_asistente_ia()
+    return asistente.consultar(datos.pregunta.strip(), contexto)
+
+
+@router.post("/proveedores/consultar-whatsapp")
+def consultar_proveedor_whatsapp(datos: ConsultaWhatsAppRequest, db: Session = Depends(get_db)):
+    proveedor = db.query(Proveedor).filter(Proveedor.id_proveedor == datos.proveedor_id).first()
+    if not proveedor:
+        raise HTTPException(status_code=404, detail="Proveedor no encontrado")
+    if not proveedor.telefono:
+        raise HTTPException(status_code=400, detail="El proveedor no tiene un teléfono registrado")
+
+    texto = (
+        datos.mensaje_personalizado.strip()
+        if datos.mensaje_personalizado
+        else f"Hola {proveedor.nombre}, te saluda D'Naida. ¿Nos podrías cotizar el precio actual y disponibilidad de: {datos.material}?"
+    )
+
+    wa = obtener_whatsapp_adapter()
+    resultado = wa.enviar_mensaje(proveedor.telefono, texto)
+
+    registro = MensajeWhatsApp(
+        proveedor_id=proveedor.id_proveedor,
+        telefono=resultado["telefono"],
+        direccion="SALIENTE",
+        contenido=texto,
+        estado=resultado["estado"],
+        meta_message_id=resultado.get("meta_message_id"),
+    )
+    db.add(registro)
+    db.commit()
+    db.refresh(registro)
+
+    return {
+        "id_mensaje": registro.id_mensaje,
+        "proveedor": proveedor.nombre,
+        "telefono": registro.telefono,
+        "estado": registro.estado,
+        "detalle": resultado["detalle"],
+        "whatsapp_url": resultado.get("whatsapp_url"),
+        "mensaje": texto,
+    }
+
+
+@router.get("/whatsapp/mensajes")
+def listar_mensajes_whatsapp(db: Session = Depends(get_db)):
+    mensajes = db.query(MensajeWhatsApp).order_by(MensajeWhatsApp.id_mensaje.desc()).limit(30).all()
+    return [
+        {
+            "id_mensaje": m.id_mensaje,
+            "proveedor_id": m.proveedor_id,
+            "telefono": m.telefono,
+            "direccion": m.direccion,
+            "contenido": m.contenido,
+            "estado": m.estado,
+            "fecha": m.fecha.isoformat() if m.fecha else None,
+        }
+        for m in mensajes
+    ]
+
+
+@router.get("/whatsapp/webhook")
+def verificar_webhook_meta(
+    hub_mode: Optional[str] = Query(default=None, alias="hub.mode"),
+    hub_verify_token: Optional[str] = Query(default=None, alias="hub.verify_token"),
+    hub_challenge: Optional[str] = Query(default=None, alias="hub.challenge"),
+):
+    verify_token = os.getenv("WHATSAPP_VERIFY_TOKEN", "dnaida_webhook_verify")
+    if hub_mode == "subscribe" and hub_verify_token == verify_token and hub_challenge:
+        return PlainTextResponse(content=hub_challenge, status_code=200)
+    raise HTTPException(status_code=403, detail="Token de verificación inválido")
+
+
+@router.post("/whatsapp/webhook")
+async def recibir_webhook_meta(request: Request, db: Session = Depends(get_db)):
+    body = await request.json()
+    guardados = 0
+    for entry in body.get("entry", []):
+        for change in entry.get("changes", []):
+            value = change.get("value", {})
+            for msg in value.get("messages", []):
+                remitente = msg.get("from", "")
+                texto = (msg.get("text") or {}).get("body") or "[Mensaje no textual]"
+                ultimos_9 = remitente[-9:] if len(remitente) >= 9 else remitente
+                prov = (
+                    db.query(Proveedor)
+                    .filter(Proveedor.telefono.contains(ultimos_9))
+                    .first()
+                    if ultimos_9
+                    else None
+                )
+                db.add(
+                    MensajeWhatsApp(
+                        proveedor_id=prov.id_proveedor if prov else None,
+                        telefono=remitente,
+                        direccion="ENTRANTE",
+                        contenido=texto,
+                        estado="RECIBIDO",
+                        meta_message_id=msg.get("id"),
+                    )
+                )
+                guardados += 1
+    if guardados:
+        db.commit()
+    return {"status": "ok", "mensajes_recibidos": guardados}
+
+
+@router.post("/whatsapp/twilio-webhook")
+async def recibir_webhook_twilio(request: Request, db: Session = Depends(get_db)):
+    form = await request.form()
+    remitente = str(form.get("From", "")).replace("whatsapp:", "").replace("+", "").strip()
+    texto = str(form.get("Body", "")).strip() or "[Mensaje vacío]"
+    msg_sid = str(form.get("MessageSid", "")) or None
+
+    ultimos_9 = remitente[-9:] if len(remitente) >= 9 else remitente
+    prov = (
+        db.query(Proveedor)
+        .filter(Proveedor.telefono.contains(ultimos_9))
+        .first()
+        if ultimos_9
+        else None
+    )
+    db.add(
+        MensajeWhatsApp(
+            proveedor_id=prov.id_proveedor if prov else None,
+            telefono=remitente,
+            direccion="ENTRANTE",
+            contenido=texto,
+            estado="RECIBIDO",
+            meta_message_id=msg_sid,
+        )
+    )
+    db.commit()
+    return PlainTextResponse(content="<Response></Response>", media_type="application/xml")

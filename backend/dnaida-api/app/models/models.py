@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, Numeric, DateTime, ForeignKey, LargeBinary
+from sqlalchemy import Column, Integer, String, Numeric, DateTime, ForeignKey, LargeBinary, Text
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 from app.core.database import Base
@@ -233,3 +233,16 @@ class EstructuraCosto(Base):
     precio1 = Column(Numeric(10, 2), default=0)
     precio3 = Column(Numeric(10, 2), default=0)
     precio2 = Column(Numeric(10, 2), default=0)
+
+
+# 8. MENSAJERÍA WHATSAPP A PROVEEDORES (IA + META CLOUD API)
+class MensajeWhatsApp(Base):
+    __tablename__ = "mensaje_whatsapp"
+    id_mensaje = Column(Integer, primary_key=True, index=True)
+    proveedor_id = Column(Integer, ForeignKey("proveedor.id_proveedor"), nullable=True)
+    telefono = Column(String(30), nullable=False)
+    direccion = Column(String(20), nullable=False)  # SALIENTE | ENTRANTE
+    contenido = Column(Text, nullable=False)
+    estado = Column(String(40), default="ENVIADO")
+    meta_message_id = Column(String(120), nullable=True)
+    fecha = Column(DateTime, default=func.now())

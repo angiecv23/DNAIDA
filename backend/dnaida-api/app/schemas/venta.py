@@ -8,6 +8,7 @@ class DetalleVentaCreate(BaseModel):
     producto_id: int
     cantidad_piezas: int
     precio_unitario: Optional[Decimal] = None
+    modalidad: Optional[str] = None  # "UNIDAD", "MAYOR", "DOCENA"
 
 class DetalleVentaResponse(BaseModel):
     producto_id: int
