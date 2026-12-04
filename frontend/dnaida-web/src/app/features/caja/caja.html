@@ -130,6 +130,19 @@
           />
         </div>
         <p class="dna-muted">Es obligatorio registrar el motivo si existe sobrante o faltante.</p>
+
+        @if (errorCierre()) {
+          <div class="dna-feedback dna-feedback-error">{{ errorCierre() }}</div>
+        }
+        @if (cierreConfirmado()) {
+          <div class="dna-feedback">Cierre de turno guardado correctamente.</div>
+        }
+
+        <div class="dna-form-actions">
+          <button type="button" class="dna-btn dna-btn-primary" (click)="cerrarCaja()">
+            Guardar y cerrar caja
+          </button>
+        </div>
       </article>
     </div>
 

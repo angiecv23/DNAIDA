@@ -87,13 +87,15 @@
           <div class="dna-feedback dna-feedback-error">{{ errorMensaje() }}</div>
         }
 
-        <button
-          type="button"
-          class="dna-btn dna-btn-primary dna-btn-full"
-          [disabled]="!productoActual() || (productoActual()?.stock ?? 0) <= 0"
-          (click)="agregarProducto()">
-          + Agregar a la venta
-        </button>
+        <div class="dna-form-actions">
+          <button
+            type="button"
+            class="dna-btn dna-btn-primary"
+            [disabled]="!productoActual() || (productoActual()?.stock ?? 0) <= 0"
+            (click)="agregarProducto()">
+            + Agregar a la venta
+          </button>
+        </div>
       </article>
 
       <!-- PRECIO AUTOMÁTICO POR CANTIDAD TOTAL -->

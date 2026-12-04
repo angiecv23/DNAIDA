@@ -120,6 +120,8 @@ th {
   flex-direction: column;
   gap: 24px;
   width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
 }
 
 .dna-overline {
@@ -208,7 +210,7 @@ th {
 
 .dna-columns {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr);
+  grid-template-columns: minmax(0, 1.75fr) minmax(290px, 1fr);
   gap: 24px;
   align-items: start;
 }
@@ -353,6 +355,19 @@ textarea:focus-visible {
   width: 100%;
 }
 
+.dna-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+
+  .dna-btn {
+    min-width: 210px;
+  }
+}
+
 .dna-pill {
   display: inline-flex;
   align-items: center;
@@ -454,7 +469,7 @@ body:has(.sidebar.collapsed) app-sidebar {
   overflow: hidden;
 }
 
-@media (max-width: 1100px) {
+@media (max-width: 1180px) {
   .dna-kpi-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .dna-columns, .dna-columns-equal { grid-template-columns: 1fr; }
 }
@@ -472,6 +487,7 @@ body:has(.sidebar.collapsed) app-sidebar {
 
 @media (max-width: 720px) {
   .dna-kpi-grid-3, .dna-kpi-grid-4 { grid-template-columns: 1fr; }
+  .dna-form-actions .dna-btn { width: 100%; }
 }
 
 /* Impresión limpia: solo imprime el comprobante, sin sidebar ni menús */

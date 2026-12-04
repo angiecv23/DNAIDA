@@ -30,9 +30,31 @@ export class Cambios {
   ultimoCambio = signal<CambioRegistro | null>(this.store.cambios()[0] ?? null);
   cobroEmitido = signal(false);
 
+  private parsearFechaBoleta(fechaTexto: string): Date | null {
+    const partes = (fechaTexto || '').split('/').map(p => Number(p.trim()));
+    if (partes.length === 3 && partes[0] > 0 && partes[1] > 0 && partes[2] > 2000) {
+      return new Date(partes[2], partes[1] - 1, partes[0]);
+    }
+    return null;
+  }
+
+  readonly fechaLimiteCambio = computed(() => {
+    const b = this.boletaEncontrada();
+    if (!b) return '—';
+    const dt = this.parsearFechaBoleta(b.fecha);
+    if (!dt) return '7 días desde la emisión';
+    dt.setDate(dt.getDate() + 7);
+    return dt.toLocaleDateString('es-PE');
+  });
+
   readonly fueraDePlazo = computed(() => {
     const b = this.boletaEncontrada();
-    return b ? b.numero === 'B001-00098' : false;
+    if (!b) return false;
+    const dt = this.parsearFechaBoleta(b.fecha);
+    if (!dt) return false;
+    dt.setDate(dt.getDate() + 7);
+    dt.setHours(23, 59, 59, 999);
+    return new Date() > dt;
   });
 
   readonly prendaDevueltaActual = computed(() => {
