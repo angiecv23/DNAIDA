@@ -382,39 +382,87 @@ export class DnaidaStoreService {
       .subscribe();
   }
 
-  guardarCliente(cliente: Omit<Cliente, 'id' | 'pedidos' | 'comprado' | 'activo'>, editId?: string): void {
-    const partes = cliente.nombre.trim().split(/\s+/);
-    const nombre = partes[0] || cliente.nombre;
-    const apellido = partes.slice(1).join(' ');
+  guardarCliente(
+    cliente: Omit<Cliente, 'id' | 'pedidos' | 'comprado' | 'activo'>,
+    editId?: string
+  ): void {
+    const partes = (cliente.nombre || '').trim().split(/\\s+/).filter(Boolean);
+    const documento = (cliente.documento || '').trim();
+
     const payload = {
-      nombre,
-      apellido,
-      telefono: cliente.telefono,
-      dni: cliente.documento.length <= 8 ? cliente.documento : undefined,
-      ruc: cliente.documento.length > 8 ? cliente.documento : undefined,
-      ciudad: cliente.ciudad,
-      nombre_negocio: cliente.negocio
+      nombre: partes[0] || '',
+      apellido: partes.slice(1).join(' ') || undefined,
+      telefono: cliente.telefono?.trim() || undefined,
+      dni: documento.length > 0 && documento.length <= 8 ? documento : undefined,
+      ruc: documento.length > 8 ? documento : undefined,
+      ciudad: cliente.ciudad?.trim() || undefined,
+      nombre_negocio: cliente.negocio?.trim() || undefined
     };
 
-    if (editId) {
-      this.clientes.update(list => list.map(c => (c.id === editId ? { ...c, ...cliente } : c)));
-      const numId = this.clienteIdMap()[editId];
-      if (numId) {
-        this.http.put(`${this.apiUrl}/clientes/${numId}`, payload).pipe(catchError(() => of(null))).subscribe();
-      }
+    if (!payload.nombre) {
+      alert('Ingresa el nombre del cliente.');
       return;
     }
 
-    const tempId = `CL-${Date.now()}`;
-    this.clientes.update(list => [{ ...cliente, id: tempId, pedidos: 0, comprado: 0, activo: true }, ...list]);
-    this.http
-      .post<any>(`${this.apiUrl}/clientes/`, payload)
-      .pipe(catchError(() => of(null)))
-      .subscribe(created => {
-        if (created?.id_cliente) {
-          this.clienteIdMap.update(m => ({ ...m, [tempId]: created.id_cliente }));
+    if (editId) {
+      const idReal = this.clienteIdMap()[editId];
+
+      if (!idReal) {
+        console.error('No se encontró el ID real del cliente:', editId);
+        alert('No se pudo actualizar el cliente porque no se encontró su registro en la base de datos. Actualiza la página e inténtalo nuevamente.');
+        return;
+      }
+
+      this.http.put<any>(`${this.apiUrl}/clientes/${idReal}`, payload).subscribe({
+        next: (actualizado) => {
+          this.clientes.update(list =>
+            list.map(c => c.id === editId ? { ...c, ...cliente, id: editId } : c)
+          );
+
+          console.log('Cliente actualizado en Neon:', actualizado);
+          alert('Cliente actualizado correctamente.');
+        },
+        error: (error) => {
+          console.error('Error al actualizar cliente:', error);
+          alert(error.error?.detail || 'No se pudo actualizar el cliente en la base de datos.');
         }
       });
+
+      return;
+    }
+
+    this.http.post<any>(`${this.apiUrl}/clientes/`, payload).subscribe({
+      next: (created) => {
+        if (!created?.id_cliente) {
+          console.error('La API no devolvió el ID del cliente creado:', created);
+          alert('El servidor no confirmó el registro del cliente. Actualiza la lista antes de volver a intentarlo.');
+          return;
+        }
+
+        const idReal = `CL-${created.id_cliente}`;
+
+        const nuevoCliente: Cliente = {
+          ...cliente,
+          id: idReal,
+          pedidos: created.total_pedidos ?? 0,
+          comprado: 0,
+          activo: true
+        };
+
+        this.clientes.update(list => [nuevoCliente, ...list]);
+        this.clienteIdMap.update(map => ({
+          ...map,
+          [idReal]: created.id_cliente
+        }));
+
+        console.log('Cliente guardado en Neon:', created);
+        alert('Cliente registrado y guardado correctamente.');
+      },
+      error: (error) => {
+        console.error('Error al registrar cliente:', error);
+        alert(error.error?.detail || 'No se pudo guardar el cliente en la base de datos.');
+      }
+    });
   }
 
   toggleClienteActivo(id: string): void {
