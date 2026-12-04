@@ -239,7 +239,7 @@ export class DnaidaStoreService {
             clienteById.set(c.id_cliente, c);
             const idStr = `CL-${c.id_cliente}`;
             cliMap[idStr] = c.id_cliente;
-            const ag = agenciaById.get(c.agencia_preferida_id);
+            const ag = c.agencia_preferida_id != null ? agenciaById.get(c.agencia_preferida_id) : undefined;
             return {
               id: idStr,
               nombre: `${c.nombre}${c.apellido ? ' ' + c.apellido : ''}`.trim(),
@@ -359,8 +359,8 @@ export class DnaidaStoreService {
       if (Array.isArray(res.cambios)) {
         this.cambios.set(
           res.cambios.map(c => {
-            const dev = prodById.get(c.producto_devuelto_id);
-            const nuevo = prodById.get(c.producto_nuevo_id);
+            const dev = c.producto_devuelto_id != null ? prodById.get(c.producto_devuelto_id) : undefined;
+            const nuevo = c.producto_nuevo_id != null ? prodById.get(c.producto_nuevo_id) : undefined;
             const dt = c.fecha_cambio ? new Date(c.fecha_cambio) : new Date();
             return {
               codigo: `C-${String(c.id_cambio_mercaderia).padStart(5, '0')}`,
