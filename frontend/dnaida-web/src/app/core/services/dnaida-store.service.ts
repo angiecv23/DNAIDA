@@ -5,6 +5,21 @@ import { environment } from '../../../environments/environment';
 import { AuthService } from './auth.service';
 import { ToastService } from './toast.service';
 import {
+  AgenciaApi,
+  CajaApi,
+  CambioApi,
+  ClienteApi,
+  CompraApi,
+  DenominacionApi,
+  EgresoApi,
+  EstructuraCostoApi,
+  LoteApi,
+  PedidoProvinciaApi,
+  ProductoApi,
+  ProveedorApi,
+  VentaApi
+} from '../models/api.models';
+import {
   BoletaVenta,
   CambioRegistro,
   Cliente,
@@ -145,25 +160,25 @@ export class DnaidaStoreService {
     this.cargando.set(true);
     this.ultimoError.set(null);
     forkJoin({
-      productos: this.http.get<any[]>(`${this.apiUrl}/productos/`).pipe(catchError(() => of(null))),
-      costos: this.http.get<any[]>(`${this.apiUrl}/costos/`).pipe(catchError(() => of(null))),
-      clientes: this.http.get<any[]>(`${this.apiUrl}/clientes/`).pipe(catchError(() => of(null))),
-      proveedores: this.http.get<any[]>(`${this.apiUrl}/proveedores/`).pipe(catchError(() => of(null))),
-      ventas: this.http.get<any[]>(`${this.apiUrl}/ventas/`).pipe(catchError(() => of(null))),
-      egresos: this.http.get<any[]>(`${this.apiUrl}/caja/egresos`).pipe(catchError(() => of(null))),
-      cajaAbierta: this.http.get<any>(`${this.apiUrl}/caja/abierta`).pipe(catchError(() => of(null))),
-      denominaciones: this.http.get<any[]>(`${this.apiUrl}/caja/denominaciones`).pipe(catchError(() => of(null))),
-      cambios: this.http.get<any[]>(`${this.apiUrl}/cambios/`).pipe(catchError(() => of(null))),
-      compras: this.http.get<any[]>(`${this.apiUrl}/compras/`).pipe(catchError(() => of(null))),
-      agencias: this.http.get<any[]>(`${this.apiUrl}/pedidos-provincia/agencias`).pipe(catchError(() => of(null))),
-      pedidosProvincia: this.http.get<any[]>(`${this.apiUrl}/pedidos-provincia/`).pipe(catchError(() => of(null))),
-      lotes: this.http.get<any[]>(`${this.apiUrl}/produccion/lotes`).pipe(catchError(() => of(null)))
+      productos: this.http.get<ProductoApi[]>(`${this.apiUrl}/productos/`).pipe(catchError(() => of(null))),
+      costos: this.http.get<EstructuraCostoApi[]>(`${this.apiUrl}/costos/`).pipe(catchError(() => of(null))),
+      clientes: this.http.get<ClienteApi[]>(`${this.apiUrl}/clientes/`).pipe(catchError(() => of(null))),
+      proveedores: this.http.get<ProveedorApi[]>(`${this.apiUrl}/proveedores/`).pipe(catchError(() => of(null))),
+      ventas: this.http.get<VentaApi[]>(`${this.apiUrl}/ventas/`).pipe(catchError(() => of(null))),
+      egresos: this.http.get<EgresoApi[]>(`${this.apiUrl}/caja/egresos`).pipe(catchError(() => of(null))),
+      cajaAbierta: this.http.get<CajaApi>(`${this.apiUrl}/caja/abierta`).pipe(catchError(() => of(null))),
+      denominaciones: this.http.get<DenominacionApi[]>(`${this.apiUrl}/caja/denominaciones`).pipe(catchError(() => of(null))),
+      cambios: this.http.get<CambioApi[]>(`${this.apiUrl}/cambios/`).pipe(catchError(() => of(null))),
+      compras: this.http.get<CompraApi[]>(`${this.apiUrl}/compras/`).pipe(catchError(() => of(null))),
+      agencias: this.http.get<AgenciaApi[]>(`${this.apiUrl}/pedidos-provincia/agencias`).pipe(catchError(() => of(null))),
+      pedidosProvincia: this.http.get<PedidoProvinciaApi[]>(`${this.apiUrl}/pedidos-provincia/`).pipe(catchError(() => of(null))),
+      lotes: this.http.get<LoteApi[]>(`${this.apiUrl}/produccion/lotes`).pipe(catchError(() => of(null)))
     }).subscribe(res => {
       this.cargando.set(false);
-      const prodById = new Map<number, any>();
-      const agenciaById = new Map<number, any>();
-      const clienteById = new Map<number, any>();
-      const proveedorById = new Map<number, any>();
+      const prodById = new Map<number, ProductoApi>();
+      const agenciaById = new Map<number, AgenciaApi>();
+      const clienteById = new Map<number, ClienteApi>();
+      const proveedorById = new Map<number, ProveedorApi>();
 
       const agenciaNombreMap: Record<string, number> = {};
       for (const ag of res.agencias ?? []) {
@@ -301,13 +316,13 @@ export class DnaidaStoreService {
         );
       }
 
-      const ventasById = new Map<number, any>();
+      const ventasById = new Map<number, VentaApi>();
       if (Array.isArray(res.ventas)) {
         const vMap: Record<string, number> = {};
         this.boletas.set(
           res.ventas.map(v => {
             ventasById.set(v.id_venta, v);
-            const piezas = (v.detalles ?? []).reduce((s: number, d: any) => s + (d.cantidad_piezas || 0), 0);
+            const piezas = (v.detalles ?? []).reduce((s, d) => s + (d.cantidad_piezas || 0), 0);
             const dt = new Date(v.fecha_venta);
             const { nivel } = this.nivelPorCantidad(piezas);
             const numero = `B001-${String(124 + v.id_venta).padStart(5, '0')}`;
@@ -323,7 +338,7 @@ export class DnaidaStoreService {
               estado: 'Emitida',
               total: Number(v.total),
               piezas,
-              items: (v.detalles ?? []).map((d: any) => {
+              items: (v.detalles ?? []).map(d => {
                 const prod = prodById.get(d.producto_id);
                 return {
                   codigo: prod?.codigo || `ID-${d.producto_id}`,

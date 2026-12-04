@@ -38,29 +38,48 @@ class ConsultaWhatsAppRequest(BaseModel):
     mensaje_personalizado: Optional[str] = None
 
 
-def construir_contexto_bd(db: Session) -> dict:
-    productos = db.query(Producto).order_by(Producto.nombre).all()
-    costos = db.query(EstructuraCosto).order_by(EstructuraCosto.codigo).all()
-    insumos = db.query(Insumos).order_by(Insumos.nombre).all()
-    proveedores = db.query(Proveedor).order_by(Proveedor.nombre).all()
-    relaciones = db.query(InsumosHasProveedor).all()
-    mensajes_wa = db.query(MensajeWhatsApp).order_by(MensajeWhatsApp.id_mensaje.desc()).limit(15).all()
+MAX_CONTEXT_ROWS = 50
+
+
+def construir_contexto_bd(db: Session, pregunta: str = "") -> dict:
+    lower = (pregunta or "").lower()
+
+    pide_productos = any(k in lower for k in ("stock", "producto", "inventario", "prenda", "talla", "color", "precio", "venta"))
+    pide_costos = any(k in lower for k in ("costo", "precio", "cotiza", "confecci", "margen", "ganancia", "tela", "hilo", "taller"))
+    pide_proveedores = any(k in lower for k in ("proveedor", "whatsapp", "cotiza", "material", "insumo", "compra", "tela", "hilo"))
+
+    # Si la pregunta es general, incluir resumen acotado de cada bloque
+    es_general = not (pide_productos or pide_costos or pide_proveedores)
+    incluir_productos = pide_productos or es_general
+    incluir_costos = pide_costos or es_general
+    incluir_proveedores = pide_proveedores or es_general
 
     ventas_total = db.query(func.coalesce(func.sum(Venta.total), 0)).scalar()
     compras_total = db.query(func.coalesce(func.sum(Compra.total), 0)).scalar()
     total_ventas_count = db.query(Venta).count()
     stock_bajo_count = db.query(Producto).filter(Producto.stock_actual <= Producto.stock_minimo).count()
 
-    return {
+    contexto: dict = {
         "resumen": {
             "ventas_total": float(ventas_total or 0),
             "compras_total": float(compras_total or 0),
             "total_ventas_count": total_ventas_count,
             "stock_bajo_count": stock_bajo_count,
         },
-        "productos": [
+        "productos": [],
+        "estructura_costo": [],
+        "insumos": [],
+        "proveedores": [],
+        "insumos_por_proveedor": [],
+        "mensajes_whatsapp": [],
+    }
+
+    if incluir_productos:
+        productos = db.query(Producto).order_by(Producto.nombre).limit(MAX_CONTEXT_ROWS).all()
+        contexto["productos"] = [
             {
                 "id_producto": p.id_producto,
+                "codigo": p.codigo,
                 "nombre": p.nombre,
                 "talla": p.talla,
                 "color": p.color,
@@ -69,8 +88,11 @@ def construir_contexto_bd(db: Session) -> dict:
                 "precio_venta": float(p.precio_venta or 0),
             }
             for p in productos
-        ],
-        "estructura_costo": [
+        ]
+
+    if incluir_costos:
+        costos = db.query(EstructuraCosto).order_by(EstructuraCosto.codigo).limit(MAX_CONTEXT_ROWS).all()
+        contexto["estructura_costo"] = [
             {
                 "codigo": c.codigo,
                 "articulo": c.articulo,
@@ -83,8 +105,15 @@ def construir_contexto_bd(db: Session) -> dict:
                 "precio_docena": float(c.precio2 or 0),
             }
             for c in costos
-        ],
-        "insumos": [
+        ]
+
+    if incluir_proveedores:
+        insumos = db.query(Insumos).order_by(Insumos.nombre).limit(MAX_CONTEXT_ROWS).all()
+        proveedores = db.query(Proveedor).order_by(Proveedor.nombre).limit(MAX_CONTEXT_ROWS).all()
+        relaciones = db.query(InsumosHasProveedor).limit(MAX_CONTEXT_ROWS).all()
+        mensajes_wa = db.query(MensajeWhatsApp).order_by(MensajeWhatsApp.id_mensaje.desc()).limit(15).all()
+
+        contexto["insumos"] = [
             {
                 "id_insumo": i.id_insumo,
                 "nombre": i.nombre,
@@ -93,8 +122,8 @@ def construir_contexto_bd(db: Session) -> dict:
                 "precio_por_unidad": float(i.precio_por_unidad or 0),
             }
             for i in insumos
-        ],
-        "proveedores": [
+        ]
+        contexto["proveedores"] = [
             {
                 "id_proveedor": pr.id_proveedor,
                 "nombre": pr.nombre,
@@ -102,12 +131,12 @@ def construir_contexto_bd(db: Session) -> dict:
                 "material": pr.material,
             }
             for pr in proveedores
-        ],
-        "insumos_por_proveedor": [
+        ]
+        contexto["insumos_por_proveedor"] = [
             {"insumos_id": r.insumos_id, "proveedor_id": r.proveedor_id}
             for r in relaciones
-        ],
-        "mensajes_whatsapp": [
+        ]
+        contexto["mensajes_whatsapp"] = [
             {
                 "id_mensaje": m.id_mensaje,
                 "proveedor_id": m.proveedor_id,
@@ -118,8 +147,9 @@ def construir_contexto_bd(db: Session) -> dict:
                 "fecha": m.fecha.isoformat() if m.fecha else None,
             }
             for m in mensajes_wa
-        ],
-    }
+        ]
+
+    return contexto
 
 
 @router.post("/preguntar")
@@ -128,9 +158,10 @@ def consultar_asistente(
     db: Session = Depends(get_db),
     _user: Usuario = Depends(get_current_user),
 ):
-    contexto = construir_contexto_bd(db)
+    pregunta = datos.pregunta.strip()
+    contexto = construir_contexto_bd(db, pregunta)
     asistente = obtener_asistente_ia()
-    return asistente.consultar(datos.pregunta.strip(), contexto)
+    return asistente.consultar(pregunta, contexto)
 
 
 @router.post("/proveedores/consultar-whatsapp")
