@@ -30,11 +30,14 @@ interface AccionRapida {
 export class Dashboard {
   readonly store = inject(DnaidaStoreService);
 
-  readonly fechaActual = new Intl.DateTimeFormat('es-PE', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long'
-  }).format(new Date());
+  readonly fechaActual = (() => {
+    const raw = new Intl.DateTimeFormat('es-PE', {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long'
+    }).format(new Date());
+    return raw.charAt(0).toUpperCase() + raw.slice(1);
+  })();
 
   readonly columnasVentas: TableColumn[] = [
     { key: 'comprobante', label: 'BOLETA' },

@@ -6,32 +6,35 @@
 .topbar {
   min-height: 68px;
   width: 100%;
-  padding: 12px 28px;
+  padding: 12px 24px;
   background: var(--color-surface);
   border-bottom: 1px solid var(--color-border);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 14px;
+  overflow: hidden;
 }
 
 .topbar-left {
   display: flex;
   align-items: center;
-  flex: 1;
+  flex: 1 1 auto;
   min-width: 0;
+  overflow: hidden;
 }
 
 .topbar-right {
   display: flex;
   align-items: center;
-  gap: 18px;
+  flex-shrink: 0;
+  gap: 14px;
 }
 
 .topbar-date {
   color: var(--color-text-secondary);
   font-size: 13px;
-  text-transform: capitalize;
+  white-space: nowrap;
 }
 
 .cash-status {
@@ -41,6 +44,7 @@
   font-size: 13px;
   font-weight: 700;
   color: var(--color-text);
+  white-space: nowrap;
 
   .status-indicator {
     width: 8px;
@@ -107,8 +111,13 @@
   color: var(--color-text-secondary);
 }
 
+@media (max-width: 1180px) {
+  .topbar-date {
+    display: none;
+  }
+}
+
 @media (max-width: 800px) {
-  .topbar-date,
   .user-information {
     display: none;
   }

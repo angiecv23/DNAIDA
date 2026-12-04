@@ -17,12 +17,15 @@ export class Topbar implements OnInit, OnDestroy {
   readonly auth = inject(AuthService);
   readonly store = inject(DnaidaStoreService);
 
-  fechaActual = new Intl.DateTimeFormat('es-PE', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric'
-  }).format(new Date());
+  fechaActual = (() => {
+    const raw = new Intl.DateTimeFormat('es-PE', {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric'
+    }).format(new Date());
+    return raw.charAt(0).toUpperCase() + raw.slice(1);
+  })();
 
   breadcrumbItems: BreadcrumbItem[] = [];
   private routerSubscription?: Subscription;

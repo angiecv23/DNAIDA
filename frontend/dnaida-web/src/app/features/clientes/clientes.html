@@ -72,7 +72,7 @@
     </div>
 
     <p class="dna-muted">
-      Una clienta con pedidos se desactiva en lugar de eliminarse, para no perder su historial. · Datos de ejemplo
+      Una clienta con pedidos se desactiva en lugar de eliminarse, para no perder su historial.
     </p>
   </article>
 
@@ -124,8 +124,10 @@
       <div class="dna-feedback">{{ mensaje() }}</div>
     }
 
-    <button type="submit" class="dna-btn dna-btn-primary dna-btn-full">
-      {{ editandoId() ? 'Actualizar clienta' : 'Guardar clienta' }}
-    </button>
+    <div style="display: flex; justify-content: flex-end;">
+      <button type="submit" class="dna-btn dna-btn-primary" style="min-width: 220px;">
+        {{ editandoId() ? 'Actualizar clienta' : 'Guardar clienta' }}
+      </button>
+    </div>
   </form>
 </div>
