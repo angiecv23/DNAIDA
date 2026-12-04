@@ -1,0 +1,9 @@
+﻿[build]
+  base = "frontend/dnaida-web"
+  command = "npm run build"
+  publish = "dist/dnaida-web/browser"
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
