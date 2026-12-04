@@ -2,6 +2,7 @@ import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { filter, Subscription } from 'rxjs';
 import { BreadcrumbComponent, BreadcrumbItem } from '../../shared/components/breadcrumb/breadcrumb';
+import { AuthService } from '../../core/services/auth.service';
 import { DnaidaStoreService } from '../../core/services/dnaida-store.service';
 
 @Component({
@@ -13,6 +14,7 @@ import { DnaidaStoreService } from '../../core/services/dnaida-store.service';
 })
 export class Topbar implements OnInit, OnDestroy {
   private router = inject(Router);
+  readonly auth = inject(AuthService);
   readonly store = inject(DnaidaStoreService);
 
   fechaActual = new Intl.DateTimeFormat('es-PE', {

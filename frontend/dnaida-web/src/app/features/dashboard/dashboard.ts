@@ -1,5 +1,6 @@
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { LucideShoppingBag, LucideTruck, LucideAlertTriangle } from '@lucide/angular';
 import { PageHeader } from '../../shared/components/page-header/page-header';
 import { Table, TableColumn } from '../../shared/components/table/table';
 import { DnaidaStoreService } from '../../core/services/dnaida-store.service';
@@ -9,6 +10,8 @@ interface ResumenTarjeta {
   etiqueta: string;
   valor: string;
   detalle: string;
+  route: string;
+  tono?: 'success' | 'danger' | 'neutral';
 }
 
 interface AccionRapida {
@@ -20,7 +23,7 @@ interface AccionRapida {
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [RouterLink, PageHeader, Table],
+  imports: [RouterLink, PageHeader, Table, LucideShoppingBag, LucideTruck, LucideAlertTriangle],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.scss'
 })
@@ -60,23 +63,45 @@ export class Dashboard {
     return [
       {
         id: 'ventas',
-        etiqueta: 'Ventas de hoy',
+        etiqueta: 'Ventas registradas',
         valor: `S/ ${ventasHoy}`,
-        detalle: `${totalVentas} ventas registradas`
+        detalle: `${totalVentas} comprobantes emitidos`,
+        route: '/ventas/historial',
+        tono: 'success'
       },
       {
         id: 'provincia',
         etiqueta: 'Pedidos a provincia en curso',
         valor: `${enCurso.length} pedidos`,
-        detalle: `${enviados} enviado · ${porCobrar} por cobrar en agencia`
+        detalle: `${enviados} enviado · ${porCobrar} por cobrar en agencia`,
+        route: '/pedidos-provinciales',
+        tono: 'neutral'
       },
       {
         id: 'stock',
         etiqueta: 'Stock bajo',
         valor: `${stockBajo} productos`,
-        detalle: 'Planifica su reposición'
+        detalle: stockBajo > 0 ? 'Requieren reposición pronto' : 'Todo el inventario está saludable',
+        route: '/inventario',
+        tono: stockBajo > 0 ? 'danger' : 'success'
       }
     ];
+  });
+
+  readonly distribucionPagos = computed(() => {
+    const boletas = this.store.boletas();
+    const efectivo = boletas.filter(b => b.metodoPago === 'Efectivo').reduce((s, b) => s + b.total, 0);
+    const yape = boletas.filter(b => b.metodoPago === 'Yape').reduce((s, b) => s + b.total, 0);
+    const total = efectivo + yape;
+    const pctEfectivo = total > 0 ? Math.round((efectivo / total) * 100) : 0;
+    const pctYape = total > 0 ? 100 - pctEfectivo : 0;
+    return {
+      efectivo,
+      yape,
+      total,
+      pctEfectivo,
+      pctYape
+    };
   });
 
   readonly ultimasVentas = computed(() =>

@@ -5,37 +5,87 @@
       [title]="'¡Hola, ' + store.usuarioActual() + '! Tu tienda, al día.'"
       [description]="fechaActual + ' · Resumen de hoy'"
       [showDivider]="false">
-      <a routerLink="/caja/apertura" class="dna-btn dna-btn-secondary">
-        {{ store.cajaAbierta() ? 'Abrir caja' : 'Abrir caja ahora' }}
+      <a [routerLink]="store.cajaAbierta() ? '/caja' : '/caja/apertura'" class="dna-btn dna-btn-secondary">
+        {{ store.cajaAbierta() ? 'Ver / cerrar caja' : 'Abrir caja ahora' }}
       </a>
     </app-page-header>
   </div>
 
   <!-- TARJETAS DE RESUMEN -->
   <section class="dna-kpi-grid-3">
-    @for (tarjeta of resumenTarjetas(); track tarjeta.id) {
-      <article class="dna-kpi-card">
-        <span class="kpi-label">{{ tarjeta.etiqueta }}</span>
-        <strong class="kpi-value">{{ tarjeta.valor }}</strong>
-        <small class="kpi-hint">{{ tarjeta.detalle }}</small>
-      </article>
+    @if (store.cargando()) {
+      @for (i of [1, 2, 3]; track i) {
+        <article class="dna-kpi-card">
+          <span class="dna-skeleton" style="width: 45%; height: 14px;"></span>
+          <span class="dna-skeleton" style="width: 65%; height: 30px;"></span>
+          <span class="dna-skeleton" style="width: 80%; height: 12px;"></span>
+        </article>
+      }
+    } @else {
+      @for (tarjeta of resumenTarjetas(); track tarjeta.id) {
+        <a [routerLink]="tarjeta.route" class="dna-kpi-card kpi-interactive">
+          <div class="kpi-head">
+            <span class="kpi-label">{{ tarjeta.etiqueta }}</span>
+            <span class="kpi-icon" [class]="'kpi-icon-' + (tarjeta.tono || 'neutral')">
+              @if (tarjeta.id === 'ventas') {
+                <svg lucideShoppingBag [size]="18"></svg>
+              } @else if (tarjeta.id === 'provincia') {
+                <svg lucideTruck [size]="18"></svg>
+              } @else {
+                <svg lucideAlertTriangle [size]="18"></svg>
+              }
+            </span>
+          </div>
+          <strong
+            class="kpi-value"
+            [class.kpi-value-danger]="tarjeta.tono === 'danger'"
+            [class.kpi-value-success]="tarjeta.tono === 'success'">
+            {{ tarjeta.valor }}
+          </strong>
+          <small class="kpi-hint">{{ tarjeta.detalle }}</small>
+        </a>
+      }
     }
   </section>
 
-  <!-- ACCIONES RÁPIDAS -->
-  <section class="dna-card">
-    <h2>¿Qué hacemos ahora?</h2>
-    <div class="actions-grid">
-      @for (accion of accionesRapidas; track accion.route) {
-        <a
-          [routerLink]="accion.route"
-          class="dna-btn"
-          [class.dna-btn-primary]="accion.primary"
-          [class.dna-btn-secondary]="!accion.primary">
-          {{ accion.label }}
-        </a>
-      }
-    </div>
+  <!-- DISTRIBUCIÓN DE COBROS + ACCIONES RÁPIDAS -->
+  <section class="dna-columns">
+    <article class="dna-card">
+      <h2>¿Qué hacemos ahora?</h2>
+      <div class="actions-grid">
+        @for (accion of accionesRapidas; track accion.route) {
+          <a
+            [routerLink]="accion.route"
+            class="dna-btn"
+            [class.dna-btn-primary]="accion.primary"
+            [class.dna-btn-secondary]="!accion.primary">
+            {{ accion.label }}
+          </a>
+        }
+      </div>
+    </article>
+
+    <article class="dna-card">
+      <h2>Cobros por método</h2>
+      <div class="payment-chart">
+        <div class="payment-bar">
+          <div class="bar-efectivo" [style.width.%]="distribucionPagos().pctEfectivo"></div>
+          <div class="bar-yape" [style.width.%]="distribucionPagos().pctYape"></div>
+        </div>
+        <div class="payment-legend">
+          <div class="legend-item">
+            <span class="legend-dot dot-efectivo"></span>
+            <span>Efectivo ({{ distribucionPagos().pctEfectivo }}%)</span>
+            <strong>S/ {{ distribucionPagos().efectivo.toFixed(2) }}</strong>
+          </div>
+          <div class="legend-item">
+            <span class="legend-dot dot-yape"></span>
+            <span>Yape ({{ distribucionPagos().pctYape }}%)</span>
+            <strong>S/ {{ distribucionPagos().yape.toFixed(2) }}</strong>
+          </div>
+        </div>
+      </div>
+    </article>
   </section>
 
   <!-- ÚLTIMAS VENTAS Y ALERTAS -->
@@ -82,6 +132,6 @@
   </section>
 
   <footer class="dashboard-footer">
-    <span>Hecho para cuidar tu negocio, sin complicaciones. · Datos de ejemplo</span>
+    <span>D’Naida · Gamarra, Lima — Sistema conectado en tiempo real</span>
   </footer>
 </div>

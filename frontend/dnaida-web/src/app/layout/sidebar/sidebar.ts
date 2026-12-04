@@ -16,10 +16,16 @@ import {
   LucideChartNoAxesCombined,
   LucideSparkles,
   LucideSettings,
+  LucideShieldCheck,
   LucideLogOut,
   LucideChevronLeft,
   LucideChevronRight
 } from '@lucide/angular';
+
+interface MenuSection {
+  titulo: string;
+  items: { label: string; route: string; icon: string; soloAdmin?: boolean }[];
+}
 
 @Component({
   selector: 'app-sidebar',
@@ -40,6 +46,7 @@ import {
     LucideChartNoAxesCombined,
     LucideSparkles,
     LucideSettings,
+    LucideShieldCheck,
     LucideLogOut,
     LucideChevronLeft,
     LucideChevronRight
@@ -51,21 +58,50 @@ export class Sidebar {
   private router = inject(Router);
   private auth = inject(AuthService);
 
-  menuItems = [
-    { label: 'Inicio', route: '/dashboard', icon: 'house' },
-    { label: 'Ventas', route: '/ventas', icon: 'shopping-cart' },
-    { label: 'Cambios', route: '/cambios', icon: 'refresh-ccw' },
-    { label: 'Inventario', route: '/inventario', icon: 'package' },
-    { label: 'Caja', route: '/caja', icon: 'wallet' },
-    { label: 'Pedidos a provincia', route: '/pedidos-provinciales', icon: 'truck' },
-    { label: 'Clientes', route: '/clientes', icon: 'users' },
-    { label: 'Compras', route: '/compras', icon: 'shopping-bag' },
-    { label: 'Proveedores', route: '/proveedores', icon: 'building-2' },
-    { label: 'Costos y precios', route: '/costos', icon: 'tags' },
-    { label: 'Reportes', route: '/reportes', icon: 'chart-no-axes-combined' },
-    { label: 'Producción y taller', route: '/produccion', icon: 'settings' },
-    { label: 'Asistente IA', route: '/asistente-ia', icon: 'sparkles' }
+  readonly menuSections: MenuSection[] = [
+    {
+      titulo: 'Tienda',
+      items: [
+        { label: 'Inicio', route: '/dashboard', icon: 'house' },
+        { label: 'Ventas', route: '/ventas', icon: 'shopping-cart' },
+        { label: 'Cambios', route: '/cambios', icon: 'refresh-ccw' },
+        { label: 'Caja', route: '/caja', icon: 'wallet' }
+      ]
+    },
+    {
+      titulo: 'Operaciones',
+      items: [
+        { label: 'Inventario', route: '/inventario', icon: 'package' },
+        { label: 'Pedidos a provincia', route: '/pedidos-provinciales', icon: 'truck' },
+        { label: 'Producción y taller', route: '/produccion', icon: 'settings' }
+      ]
+    },
+    {
+      titulo: 'Gestión',
+      items: [
+        { label: 'Clientes', route: '/clientes', icon: 'users' },
+        { label: 'Compras', route: '/compras', icon: 'shopping-bag' },
+        { label: 'Proveedores', route: '/proveedores', icon: 'building-2' },
+        { label: 'Costos y precios', route: '/costos', icon: 'tags' },
+        { label: 'Reportes', route: '/reportes', icon: 'chart-no-axes-combined' },
+        { label: 'Equipo', route: '/usuarios', icon: 'shield-check', soloAdmin: true }
+      ]
+    },
+    {
+      titulo: 'Inteligencia',
+      items: [{ label: 'Asistente IA', route: '/asistente-ia', icon: 'sparkles' }]
+    }
   ];
+
+  get menuItems() {
+    return this.menuSections.flatMap(sec =>
+      sec.items.filter(item => !item.soloAdmin || this.auth.tieneRol('Administradora'))
+    );
+  }
+
+  itemsVisibles(section: MenuSection) {
+    return section.items.filter(item => !item.soloAdmin || this.auth.tieneRol('Administradora'));
+  }
 
   collapsed = false;
 

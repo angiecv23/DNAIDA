@@ -291,12 +291,36 @@ th {
 }
 
 .dna-btn-primary {
-  background: var(--color-primary);
-  color: var(--color-text);
+  background: #c83e72;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(200, 62, 114, 0.24);
 
   &:hover:not(:disabled) {
-    background: var(--color-primary-hover);
+    background: #ad2f5f;
+    transform: translateY(-1px);
   }
+}
+
+.dna-btn:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--color-vino);
+  outline-offset: 2px;
+}
+
+@keyframes dnaShimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.dna-skeleton {
+  display: block;
+  border-radius: 8px;
+  background: linear-gradient(90deg, #fce4ec 25%, #fff0f5 50%, #fce4ec 75%);
+  background-size: 200% 100%;
+  animation: dnaShimmer 1.4s infinite ease-in-out;
 }
 
 .dna-btn-secondary {

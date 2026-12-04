@@ -98,6 +98,36 @@
   }
 }
 
+.password-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+
+  input {
+    padding-right: 44px;
+  }
+}
+
+.password-toggle-btn {
+  position: absolute;
+  right: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-text-secondary);
+  transition: background var(--transition), color var(--transition);
+
+  &:hover {
+    background: var(--color-primary-light);
+    color: var(--color-vino);
+  }
+}
+
 @media (max-width: 960px) {
   .login-layout {
     grid-template-columns: 1fr;
