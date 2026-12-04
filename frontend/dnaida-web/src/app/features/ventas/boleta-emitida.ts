@@ -9,7 +9,7 @@ import { DnaidaStoreService } from '../../core/services/dnaida-store.service';
   imports: [RouterLink, PageHeader],
   template: `
     <div class="dna-page">
-      <div>
+      <div class="no-print">
         <p class="dna-overline">VENTAS / BOLETA EMITIDA</p>
         <app-page-header
           title="¡Una venta más, una sonrisa más!"
@@ -81,7 +81,7 @@ import { DnaidaStoreService } from '../../core/services/dnaida-store.service';
           </p>
         </article>
 
-        <aside class="dna-card">
+        <aside class="dna-card no-print">
           <h2>¿Qué sigue?</h2>
           <button type="button" class="dna-btn dna-btn-primary dna-btn-full" (click)="imprimir()">
             Imprimir boleta
@@ -137,6 +137,24 @@ export class BoletaEmitida {
   }
 
   enviarWhatsapp(): void {
-    this.aviso.set(`Resumen de boleta ${this.boleta().numero} listo para compartir por WhatsApp.`);
+    const b = this.boleta();
+    if (!b) return;
+    const detalle = b.items
+      .map(i => `• ${i.nombre} (${i.talla}/${i.color}) x${i.cantidad}: S/ ${i.subtotal.toFixed(2)}`)
+      .join('\n');
+    const texto =
+      `*D'Naida · Boleta ${b.numero}*\n` +
+      `Fecha: ${b.fecha} · ${b.hora}\n` +
+      `Pago: ${b.metodoPago}\n\n` +
+      `${detalle}\n\n` +
+      `*Total pagado: S/ ${b.total.toFixed(2)}*\n` +
+      `Gracias por tu compra. Cambios dentro de los 7 días calendario.`;
+
+    if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(texto).catch(() => {});
+    }
+    const url = `https://wa.me/?text=${encodeURIComponent(texto)}`;
+    window.open(url, '_blank', 'noopener,noreferrer');
+    this.aviso.set(`Abriendo WhatsApp con el resumen de la boleta ${b.numero} (también copiado al portapapeles).`);
   }
 }

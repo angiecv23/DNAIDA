@@ -15,22 +15,24 @@
     <div class="dna-feedback">Archivo CSV generado y descargado correctamente.</div>
   }
 
-  <p><strong>10–16 de noviembre de 2026 · Comparativo diario</strong></p>
+  <p><strong>{{ rangoFechasTexto() }}</strong></p>
 
   <section class="dna-kpi-grid-4">
     <article class="dna-kpi-card">
-      <span class="kpi-label">Ventas de la semana</span>
-      <strong class="kpi-value">S/ 3,511.00</strong>
+      <span class="kpi-label">Ventas registradas</span>
+      <strong class="kpi-value">S/ {{ ventasTotales().toLocaleString('en-US', { minimumFractionDigits: 2 }) }}</strong>
+      <small class="kpi-hint">{{ store.boletas().length }} comprobantes</small>
     </article>
 
     <article class="dna-kpi-card">
-      <span class="kpi-label">Compras de la semana</span>
-      <strong class="kpi-value">S/ 2,810.00</strong>
+      <span class="kpi-label">Compras registradas</span>
+      <strong class="kpi-value">S/ {{ comprasTotales().toLocaleString('en-US', { minimumFractionDigits: 2 }) }}</strong>
+      <small class="kpi-hint">{{ store.compras().length }} compras de insumos</small>
     </article>
 
     <article class="dna-kpi-card">
       <span class="kpi-label">Utilidad bruta estimada</span>
-      <strong class="kpi-value kpi-value-success">S/ 1,580.00</strong>
+      <strong class="kpi-value kpi-value-success">S/ {{ utilidadEstimada().toLocaleString('en-US', { minimumFractionDigits: 2 }) }}</strong>
     </article>
 
     <article class="dna-kpi-card">
@@ -51,13 +53,13 @@
 
     <div class="chart-body">
       <div class="y-axis">
-        <span>S/ 1200</span>
-        <span>S/ 600</span>
+        <span>S/ {{ escalaMaxima() }}</span>
+        <span>S/ {{ escalaMaxima() / 2 }}</span>
         <span>S/ 0</span>
       </div>
 
       <div class="bars-area">
-        @for (item of datosSemana; track item.dia) {
+        @for (item of datosSemana(); track item.dia) {
           <div class="day-col">
             <div class="bars-pair">
               <div
