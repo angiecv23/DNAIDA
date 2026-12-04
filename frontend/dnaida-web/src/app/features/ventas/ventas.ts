@@ -17,33 +17,15 @@ export class Ventas {
   private router = inject(Router);
 
   busqueda = signal('');
-  productoCodigoSeleccionado = signal('BD-001');
-  tallaSeleccionada = signal('6 meses');
-  colorSeleccionado = signal('Rosa');
-  cantidadAgregar = signal(3);
-  metodoPago = signal<MetodoPago>('Yape');
+  productoCodigoSeleccionado = signal('');
+  tallaSeleccionada = signal('');
+  colorSeleccionado = signal('');
+  cantidadAgregar = signal(1);
+  metodoPago = signal<MetodoPago>('Efectivo');
+  montoRecibido = signal<number | null>(null);
   errorMensaje = signal('');
 
-  carrito = signal<VentaItem[]>([
-    {
-      codigo: 'BD-001',
-      nombre: 'Body de algodón',
-      talla: '6 meses',
-      color: 'Rosa',
-      cantidad: 3,
-      precioUnitario: 25,
-      subtotal: 75
-    },
-    {
-      codigo: 'CJ-002',
-      nombre: 'Conjunto osito',
-      talla: '12 meses',
-      color: 'Beige',
-      cantidad: 1,
-      precioUnitario: 53,
-      subtotal: 53
-    }
-  ]);
+  carrito = signal<VentaItem[]>([]);
 
   readonly productosFiltrados = computed(() => {
     const q = this.busqueda().trim().toLowerCase();
@@ -59,8 +41,23 @@ export class Ventas {
     return (
       lista.find(p => p.codigo === this.productoCodigoSeleccionado()) ??
       lista[0] ??
-      this.store.productos()[0]
+      this.store.productos()[0] ??
+      null
     );
+  });
+
+  readonly tallaActiva = computed(() => {
+    const prod = this.productoActual();
+    const sel = this.tallaSeleccionada();
+    if (!prod) return sel;
+    return sel && prod.tallas.includes(sel) ? sel : prod.tallaPorDefecto;
+  });
+
+  readonly colorActivo = computed(() => {
+    const prod = this.productoActual();
+    const sel = this.colorSeleccionado();
+    if (!prod) return sel;
+    return sel && prod.colores.includes(sel) ? sel : prod.colorPorDefecto;
   });
 
   readonly totalPiezas = computed(() =>
@@ -86,31 +83,69 @@ export class Ventas {
     this.carritoRecalculado().reduce((sum, item) => sum + item.subtotal, 0)
   );
 
+  readonly vuelto = computed(() => {
+    const recibido = Number(this.montoRecibido() ?? 0);
+    if (!recibido || recibido < this.totalPagar()) return 0;
+    return recibido - this.totalPagar();
+  });
+
+  readonly efectivoInsuficiente = computed(() => {
+    if (this.metodoPago() !== 'Efectivo') return false;
+    const recibido = this.montoRecibido();
+    return recibido !== null && recibido > 0 && recibido < this.totalPagar();
+  });
+
+  onBusquedaChange(valor: string): void {
+    this.busqueda.set(valor);
+    const primero = this.productosFiltrados()[0];
+    if (primero) {
+      this.seleccionarProducto(primero.codigo);
+    }
+  }
+
   seleccionarProducto(codigo: string): void {
     this.productoCodigoSeleccionado.set(codigo);
     const prod = this.store.productos().find(p => p.codigo === codigo);
     if (prod) {
       this.tallaSeleccionada.set(prod.tallaPorDefecto);
       this.colorSeleccionado.set(prod.colorPorDefecto);
+      if ((Number(this.cantidadAgregar()) || 1) > prod.stock && prod.stock > 0) {
+        this.cantidadAgregar.set(prod.stock);
+      }
     }
+    this.errorMensaje.set('');
+  }
+
+  private cantidadEnCarrito(codigo: string): number {
+    return this.carrito()
+      .filter(i => i.codigo === codigo)
+      .reduce((sum, i) => sum + i.cantidad, 0);
   }
 
   agregarProducto(): void {
     const prod = this.productoActual();
-    const cant = Math.max(1, Number(this.cantidadAgregar()) || 1);
-    if (!prod) return;
-    if (cant > prod.stock) {
-      this.errorMensaje.set(`Stock insuficiente para ${prod.nombre} (disponible: ${prod.stock}).`);
+    const cant = Math.max(1, Math.floor(Number(this.cantidadAgregar()) || 1));
+    if (!prod) {
+      this.errorMensaje.set('No hay productos disponibles para agregar.');
       return;
     }
+
+    const yaEnCarrito = this.cantidadEnCarrito(prod.codigo);
+    if (yaEnCarrito + cant > prod.stock) {
+      const disponible = Math.max(0, prod.stock - yaEnCarrito);
+      this.errorMensaje.set(
+        `Stock insuficiente para ${prod.nombre}. Disponible restante: ${disponible} uds.`
+      );
+      return;
+    }
+
     this.errorMensaje.set('');
+    const talla = this.tallaActiva();
+    const color = this.colorActivo();
 
     this.carrito.update(items => {
       const idx = items.findIndex(
-        i =>
-          i.codigo === prod.codigo &&
-          i.talla === this.tallaSeleccionada() &&
-          i.color === this.colorSeleccionado()
+        i => i.codigo === prod.codigo && i.talla === talla && i.color === color
       );
       if (idx >= 0) {
         return items.map((item, i) =>
@@ -122,8 +157,8 @@ export class Ventas {
         {
           codigo: prod.codigo,
           nombre: prod.nombre,
-          talla: this.tallaSeleccionada(),
-          color: this.colorSeleccionado(),
+          talla,
+          color,
           cantidad: cant,
           precioUnitario: prod.precioUnidad,
           subtotal: prod.precioUnidad * cant
@@ -132,8 +167,46 @@ export class Ventas {
     });
   }
 
+  cambiarCantidadItem(index: number, delta: number): void {
+    const item = this.carrito()[index];
+    if (!item) return;
+
+    const nuevaCant = item.cantidad + delta;
+    if (nuevaCant <= 0) {
+      this.quitarItem(index);
+      return;
+    }
+
+    const prod = this.store.productos().find(p => p.codigo === item.codigo);
+    if (prod && delta > 0) {
+      const otrosMismoProd = this.cantidadEnCarrito(item.codigo) - item.cantidad;
+      if (otrosMismoProd + nuevaCant > prod.stock) {
+        this.errorMensaje.set(
+          `Stock máximo alcanzado para ${prod.nombre} (${prod.stock} uds. disponibles).`
+        );
+        return;
+      }
+    }
+
+    this.errorMensaje.set('');
+    this.carrito.update(items =>
+      items.map((it, i) => (i === index ? { ...it, cantidad: nuevaCant } : it))
+    );
+  }
+
   quitarItem(index: number): void {
+    this.errorMensaje.set('');
     this.carrito.update(items => items.filter((_, i) => i !== index));
+  }
+
+  vaciarCarrito(): void {
+    this.errorMensaje.set('');
+    this.carrito.set([]);
+    this.montoRecibido.set(null);
+  }
+
+  fijarMontoRecibido(monto: number): void {
+    this.montoRecibido.set(monto);
   }
 
   cobrarYEmitir(): void {
@@ -146,8 +219,13 @@ export class Ventas {
       this.errorMensaje.set('Agrega al menos una prenda a la venta.');
       return;
     }
+    if (this.efectivoInsuficiente()) {
+      this.errorMensaje.set('El monto recibido en efectivo es menor al total a pagar.');
+      return;
+    }
+
     const boleta = this.store.emitirBoleta(items, this.metodoPago());
-    this.carrito.set([]);
+    this.vaciarCarrito();
     this.router.navigate(['/ventas/boleta', boleta.numero]);
   }
 }
