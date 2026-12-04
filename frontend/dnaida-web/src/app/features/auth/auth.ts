@@ -47,7 +47,11 @@ export class Auth {
       },
       error: err => {
         this.cargando.set(false);
-        this.errorMensaje.set(err?.error?.detail || 'Usuario o contraseña incorrectos.');
+        if (err?.status === 0) {
+          this.errorMensaje.set('No se pudo conectar con el servidor API. Verifica que el backend esté encendido.');
+        } else {
+          this.errorMensaje.set(err?.error?.detail || 'Usuario o contraseña incorrectos.');
+        }
       }
     });
   }

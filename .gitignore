@@ -9,3 +9,6 @@ __pycache__/
 .env.*
 !.env.example
 *.log
+
+# Bases de datos locales SQLite de prueba
+*.db
