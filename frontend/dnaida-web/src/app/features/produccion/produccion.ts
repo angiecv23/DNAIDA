@@ -4,6 +4,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { PageHeader } from '../../shared/components/page-header/page-header';
 import { Badge } from '../../shared/components/badge/badge';
 import { DnaidaStoreService } from '../../core/services/dnaida-store.service';
+import { ToastService } from '../../core/services/toast.service';
 import { EstadoLote } from '../../core/models/dnaida.models';
 
 @Component({
@@ -15,7 +16,10 @@ import { EstadoLote } from '../../core/models/dnaida.models';
 })
 export class Produccion implements OnInit {
   readonly store = inject(DnaidaStoreService);
+  private toast = inject(ToastService);
   private route = inject(ActivatedRoute);
+
+  recepcionDestacada = signal(false);
 
   // Filtro de estado
   filtroEstado = signal<'Todos' | EstadoLote>('Todos');
@@ -75,19 +79,35 @@ export class Produccion implements OnInit {
     }
   }
 
-  seleccionarParaRecibir(codigo: string): void {
+  seleccionarParaRecibir(codigo: string, hacerScroll = false): void {
     this.loteSeleccionadoCodigo.set(codigo);
     const lote = this.store.lotes().find(l => l.codigo === codigo);
     if (lote) {
       this.cantidadRecibida.set(lote.piezas);
       this.prendasObservadas.set(0);
+      if (lote.estado !== 'Recibido') {
+        this.estadoNuevo.set(lote.estado);
+      }
+    }
+    if (hacerScroll) {
+      this.recepcionDestacada.set(true);
+      this.toast.info(`Lote ${codigo} seleccionado. Confirma las piezas en "Recepción del lote".`);
+      setTimeout(() => {
+        document.getElementById('card-recepcion-lote')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 50);
+      setTimeout(() => this.recepcionDestacada.set(false), 2500);
     }
   }
 
   crearLote(): void {
-    const prod = this.store.productos().find(p => p.codigo === this.nuevoProductoCodigo());
+    const prod =
+      this.store.productos().find(p => p.codigo === this.nuevoProductoCodigo()) ??
+      this.store.productos()[0];
     const piezas = Number(this.nuevasPiezas()) || 0;
-    if (!prod || piezas <= 0) return;
+    if (!prod || piezas <= 0) {
+      this.toast.aviso('Selecciona un producto y una cantidad mayor a 0.');
+      return;
+    }
 
     const creado = this.store.crearLote({
       producto: `${prod.nombre} · ${prod.tallaPorDefecto}`,
@@ -98,18 +118,34 @@ export class Produccion implements OnInit {
       taller: this.nuevoTaller(),
       responsable: 'Carmen'
     });
+    this.filtroEstado.set('Todos');
     this.loteSeleccionadoCodigo.set(creado.codigo);
-    this.mensaje.set(`Lote ${creado.codigo} creado en estado Corte.`);
+    this.cantidadRecibida.set(piezas);
+    const msg = `Lote ${creado.codigo} creado en estado Corte (${piezas} uds.).`;
+    this.mensaje.set(msg);
+    this.toast.exito(msg);
   }
 
   guardarEstado(): void {
-    this.store.actualizarEstadoLote(this.loteSeleccionadoCodigo(), this.estadoNuevo());
-    this.mensaje.set(`Estado del lote ${this.loteSeleccionadoCodigo()} actualizado a ${this.estadoNuevo()}.`);
+    const lote = this.loteSeleccionado();
+    if (!lote) return;
+    this.store.actualizarEstadoLote(lote.codigo, this.estadoNuevo());
+    const msg = `Estado del lote ${lote.codigo} actualizado a ${this.estadoNuevo()}.`;
+    this.mensaje.set(msg);
+    this.toast.exito(msg);
   }
 
   registrarRecepcion(): void {
+    const lote = this.loteSeleccionado();
+    if (!lote) return;
     const buenas = Math.max(0, (Number(this.cantidadRecibida()) || 0) - (Number(this.prendasObservadas()) || 0));
-    this.store.recibirLote(this.loteSeleccionadoCodigo(), buenas, this.fechaRecepcion());
-    this.mensaje.set(`Recepción registrada para ${this.loteSeleccionadoCodigo()}: +${buenas} piezas ingresaron al inventario y Kárdex.`);
+    if (buenas <= 0) {
+      this.toast.aviso('La cantidad de piezas buenas recibidas debe ser mayor a 0.');
+      return;
+    }
+    this.store.recibirLote(lote.codigo, buenas, this.fechaRecepcion());
+    const msg = `Recepción registrada para ${lote.codigo}: +${buenas} piezas ingresaron al inventario y Kárdex.`;
+    this.mensaje.set(msg);
+    this.toast.exito(msg);
   }
 }

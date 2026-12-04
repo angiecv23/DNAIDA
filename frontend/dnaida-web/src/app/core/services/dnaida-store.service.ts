@@ -949,7 +949,13 @@ export class DnaidaStoreService {
           estado: lote.estado
         })
         .pipe(catchError(() => of(null)))
-        .subscribe();
+        .subscribe(created => {
+          if (created?.id_lote && created.id_lote !== codigo) {
+            this.lotes.update(list =>
+              list.map(l => (l.codigo === codigo ? { ...l, codigo: created.id_lote } : l))
+            );
+          }
+        });
     }
     return nuevo;
   }

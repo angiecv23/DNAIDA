@@ -73,7 +73,7 @@
                       <button
                         type="button"
                         class="dna-btn dna-btn-primary dna-btn-sm"
-                        (click)="seleccionarParaRecibir(lote.codigo)">
+                        (click)="seleccionarParaRecibir(lote.codigo, true)">
                         Recibir
                       </button>
                     }
@@ -172,7 +172,7 @@
         </p>
       </article>
 
-      <article class="dna-card">
+      <article id="card-recepcion-lote" class="dna-card" [class.dna-card-accent]="recepcionDestacada()">
         <h2>Recepción del lote {{ loteSeleccionado()?.codigo || '—' }}</h2>
 
         <div class="dna-field">
