@@ -1,4 +1,4 @@
-﻿[build]
+[build]
   base = "frontend/dnaida-web"
   command = "npm run build"
   publish = "dist/dnaida-web/browser"
