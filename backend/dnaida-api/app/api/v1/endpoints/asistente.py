@@ -1,3 +1,7 @@
+import base64
+import hashlib
+import hmac
+import json
 import os
 from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
@@ -6,7 +10,9 @@ from pydantic import BaseModel
 from sqlalchemy.orm import Session
 from sqlalchemy.sql import func
 from app.core.database import get_db
+from app.core.security import get_current_user
 from app.models.models import (
+    Usuario,
     Producto,
     Venta,
     Compra,
@@ -117,14 +123,22 @@ def construir_contexto_bd(db: Session) -> dict:
 
 
 @router.post("/preguntar")
-def consultar_asistente(datos: PreguntaIARequest, db: Session = Depends(get_db)):
+def consultar_asistente(
+    datos: PreguntaIARequest,
+    db: Session = Depends(get_db),
+    _user: Usuario = Depends(get_current_user),
+):
     contexto = construir_contexto_bd(db)
     asistente = obtener_asistente_ia()
     return asistente.consultar(datos.pregunta.strip(), contexto)
 
 
 @router.post("/proveedores/consultar-whatsapp")
-def consultar_proveedor_whatsapp(datos: ConsultaWhatsAppRequest, db: Session = Depends(get_db)):
+def consultar_proveedor_whatsapp(
+    datos: ConsultaWhatsAppRequest,
+    db: Session = Depends(get_db),
+    _user: Usuario = Depends(get_current_user),
+):
     proveedor = db.query(Proveedor).filter(Proveedor.id_proveedor == datos.proveedor_id).first()
     if not proveedor:
         raise HTTPException(status_code=404, detail="Proveedor no encontrado")
@@ -164,7 +178,10 @@ def consultar_proveedor_whatsapp(datos: ConsultaWhatsAppRequest, db: Session = D
 
 
 @router.get("/whatsapp/mensajes")
-def listar_mensajes_whatsapp(db: Session = Depends(get_db)):
+def listar_mensajes_whatsapp(
+    db: Session = Depends(get_db),
+    _user: Usuario = Depends(get_current_user),
+):
     mensajes = db.query(MensajeWhatsApp).order_by(MensajeWhatsApp.id_mensaje.desc()).limit(30).all()
     return [
         {
@@ -194,7 +211,17 @@ def verificar_webhook_meta(
 
 @router.post("/whatsapp/webhook")
 async def recibir_webhook_meta(request: Request, db: Session = Depends(get_db)):
-    body = await request.json()
+    raw_body = await request.body()
+    app_secret = os.getenv("WHATSAPP_APP_SECRET", "").strip()
+    if app_secret:
+        signature_header = request.headers.get("X-Hub-Signature-256", "")
+        expected = "sha256=" + hmac.new(
+            app_secret.encode("utf-8"), raw_body, hashlib.sha256
+        ).hexdigest()
+        if not hmac.compare_digest(signature_header, expected):
+            raise HTTPException(status_code=403, detail="Firma de webhook Meta inválida")
+
+    body = json.loads(raw_body.decode("utf-8"))
     guardados = 0
     for entry in body.get("entry", []):
         for change in entry.get("changes", []):
@@ -229,6 +256,17 @@ async def recibir_webhook_meta(request: Request, db: Session = Depends(get_db)):
 @router.post("/whatsapp/twilio-webhook")
 async def recibir_webhook_twilio(request: Request, db: Session = Depends(get_db)):
     form = await request.form()
+    twilio_token = os.getenv("TWILIO_AUTH_TOKEN", "").strip()
+    if twilio_token:
+        signature = request.headers.get("X-Twilio-Signature", "")
+        url = str(request.url)
+        data_str = url + "".join(f"{k}{form[k]}" for k in sorted(form.keys()))
+        expected = base64.b64encode(
+            hmac.new(twilio_token.encode("utf-8"), data_str.encode("utf-8"), hashlib.sha1).digest()
+        ).decode("ascii")
+        if not hmac.compare_digest(signature, expected):
+            raise HTTPException(status_code=403, detail="Firma de webhook Twilio inválida")
+
     remitente = str(form.get("From", "")).replace("whatsapp:", "").replace("+", "").strip()
     texto = str(form.get("Body", "")).strip() or "[Mensaje vacío]"
     msg_sid = str(form.get("MessageSid", "")) or None

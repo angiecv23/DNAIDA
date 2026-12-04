@@ -33,22 +33,30 @@ uvicorn main:app --host 127.0.0.1 --port 8000 --reload
 ```
 - Documentación interactiva (Swagger UI): `http://127.0.0.1:8000/docs`
 - Healthcheck: `GET http://127.0.0.1:8000/api/v1/health`
+- Pruebas del backend (`pytest`):
+  ```powershell
+  pip install -r requirements-dev.txt
+  pytest -v
+  ```
+
+#### Seguridad y variables de entorno (`.env`)
+- `CORS_ORIGINS`: orígenes permitidos separados por coma (por defecto incluye `https://dnaidaweb.netlify.app` y `http://localhost:4200`).
+- `JWT_SECRET_KEY`: clave secreta para firmar tokens JWT (`Bearer`). **Obligatorio cambiar en producción (Render).**
+- `JWT_EXPIRE_MINUTES`: duración de la sesión en minutos (por defecto `480`).
+- `GEMINI_API_KEY`: clave de [Google AI Studio](https://aistudio.google.com/apikey) (`GEMINI_MODEL=gemini-3.5-flash-lite`). Si se deja vacía, funciona en modo local con datos reales de PostgreSQL.
+- `WHATSAPP_MODE=link`: genera enlaces directos `https://wa.me/...` sin costo (puede cambiarse a `twilio` o `meta` con credenciales y firma de webhook `WHATSAPP_APP_SECRET` / `TWILIO_AUTH_TOKEN`).
 
 #### Endpoints principales (`/api/v1`)
-- `/auth`: `POST /login`, `GET /usuarios`
-- `/productos`: CRUD, `/alertas/stock-bajo`, `/ajustes`, `/{id}/kardex`
+- `/auth`: `POST /login` (devuelve JWT), `GET /me`, `GET /usuarios` (solo `Administradora`)
+- `/productos`: CRUD (paginado), `/alertas/stock-bajo`, `/ajustes`, `/{id}/kardex`
 - `/clientes` y `/proveedores`: CRUD completo
-- `/ventas`: `GET /`, `POST /` (actualiza stock y registra salida en Kárdex), `GET /{id}`
+- `/ventas`: `GET /` (paginado), `POST /` (actualiza stock con bloqueo por fila y registra salida en Kárdex), `GET /{id}`
 - `/caja`: `GET /`, `GET /abierta`, `POST /abrir`, `PUT /{id}/cerrar`, `GET /denominaciones`, `GET /egresos`, `POST /egresos`
-- `/cambios`: `GET /`, `POST /`
+- `/cambios`: `GET /` (paginado), `POST /`
 - `/produccion`: `GET /talleres`, `GET /lotes`, `POST /lotes`, `PUT /lotes/{id}/estado`, `POST /lotes/{id}/recepcion`
 - `/costos`: `GET /`, `PUT /{codigo}` (upsert)
 - `/insumos`, `/compras`, `/pedidos-provincia`, `/reportes/resumen`, `/reportes/generar/{tipo}`
 - `/asistente`: `POST /preguntar` (Gemini + PostgreSQL anti-alucinación), `POST /proveedores/consultar-whatsapp`, `GET /whatsapp/mensajes`
-
-#### Variables opcionales para IA y WhatsApp (`.env`)
-- `GEMINI_API_KEY`: clave de [Google AI Studio](https://aistudio.google.com/apikey) (`GEMINI_MODEL=gemini-3.5-flash-lite`). Si se deja vacía, funciona en modo local con datos reales de PostgreSQL.
-- `WHATSAPP_MODE=link`: genera enlaces directos `https://wa.me/...` sin costo (puede cambiarse a `twilio` o `meta` con credenciales de cuenta verificada).
 
 ### 3. Frontend (`frontend/dnaida-web`)
 ```powershell
@@ -56,6 +64,9 @@ cd frontend/dnaida-web
 npm install
 npm start
 ```
-- Aplicación web: `http://localhost:4200/`
+- Aplicación web: `http://localhost:4200/` (en desarrollo apunta a `http://127.0.0.1:8000/api/v1` vía `environment.development.ts`, y en producción a `https://dnaida.onrender.com/api/v1`).
 - Pruebas unitarias: `npm test -- --watch=false`
 - Build de producción: `npm run build`
+
+### 4. Integración continua (CI)
+El workflow `.github/workflows/ci.yml` ejecuta automáticamente `pytest`, `npm test` y `npm run build` en cada `push` y `pull_request` hacia `main`.

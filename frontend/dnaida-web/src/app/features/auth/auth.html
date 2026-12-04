@@ -62,8 +62,8 @@
         <div class="dna-feedback dna-feedback-error">{{ errorMensaje() }}</div>
       }
 
-      <button type="submit" class="dna-btn dna-btn-primary dna-btn-full">
-        Ingresar
+      <button type="submit" class="dna-btn dna-btn-primary dna-btn-full" [disabled]="cargando()">
+        {{ cargando() ? 'Ingresando...' : 'Ingresar' }}
       </button>
 
       <a routerLink="/login/recuperar" class="dna-text-link">

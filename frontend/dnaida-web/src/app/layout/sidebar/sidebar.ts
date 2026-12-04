@@ -1,5 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { AuthService } from '../../core/services/auth.service';
 
 import {
   LucideHouse,
@@ -48,6 +49,7 @@ import {
 })
 export class Sidebar {
   private router = inject(Router);
+  private auth = inject(AuthService);
 
   menuItems = [
     { label: 'Inicio', route: '/dashboard', icon: 'house' },
@@ -72,6 +74,7 @@ export class Sidebar {
   }
 
   cerrarSesion(): void {
+    this.auth.logout();
     this.router.navigate(['/login']);
   }
 }

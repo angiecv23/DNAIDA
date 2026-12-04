@@ -55,7 +55,7 @@ export class Dashboard {
     const porCobrar = enCurso.filter(p => p.formaPago === 'Contra entrega').length;
     const stockBajo = this.store.productosBajoStock().length;
     const ventasHoy = this.store.ventasHoyTotal().toFixed(2);
-    const totalVentas = this.store.boletas().filter(b => b.fecha === '16/11/2026').length + 8;
+    const totalVentas = this.store.boletas().length;
 
     return [
       {

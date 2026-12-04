@@ -1,6 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { AuthService } from '../../core/services/auth.service';
 import { DnaidaStoreService } from '../../core/services/dnaida-store.service';
 
 @Component({
@@ -12,10 +13,12 @@ import { DnaidaStoreService } from '../../core/services/dnaida-store.service';
 })
 export class Auth {
   private router = inject(Router);
+  private auth = inject(AuthService);
   private store = inject(DnaidaStoreService);
 
-  usuario = signal('naida');
-  contrasena = signal('••••••••');
+  usuario = signal('');
+  contrasena = signal('');
+  cargando = signal(false);
   errorMensaje = signal('');
 
   readonly beneficios = [
@@ -26,12 +29,26 @@ export class Auth {
 
   ingresar(): void {
     const user = this.usuario().trim();
-    if (!user || !this.contrasena().trim()) {
+    const pass = this.contrasena().trim();
+    if (!user || !pass) {
       this.errorMensaje.set('Ingresa tu usuario y contraseña para continuar.');
       return;
     }
+
     this.errorMensaje.set('');
-    this.store.iniciarSesion(user, this.contrasena().trim());
-    this.router.navigate(['/dashboard']);
+    this.cargando.set(true);
+
+    this.auth.login(user, pass).subscribe({
+      next: () => {
+        this.cargando.set(false);
+        this.store.sincronizarSesionDesdeAuth();
+        this.store.cargarDesdeApi();
+        this.router.navigate(['/dashboard']);
+      },
+      error: err => {
+        this.cargando.set(false);
+        this.errorMensaje.set(err?.error?.detail || 'Usuario o contraseña incorrectos.');
+      }
+    });
   }
 }
