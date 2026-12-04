@@ -4,8 +4,16 @@
   <main class="main-content">
     <app-topbar></app-topbar>
 
+    @if (store.cargando()) {
+      <div class="dna-feedback" style="margin: 0 24px 12px;">
+        Sincronizando datos con el servidor...
+      </div>
+    }
+
     <section class="page-content">
       <router-outlet></router-outlet>
     </section>
   </main>
+
+  <app-toast-container></app-toast-container>
 </div>

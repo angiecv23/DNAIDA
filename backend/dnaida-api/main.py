@@ -1,5 +1,6 @@
 import os
 from contextlib import asynccontextmanager
+import sentry_sdk
 from fastapi import FastAPI, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
@@ -37,6 +38,13 @@ async def lifespan(_app: FastAPI):
         seed_database(db)
     yield
 
+
+sentry_dsn = os.getenv("SENTRY_DSN", "").strip()
+if sentry_dsn:
+    sentry_sdk.init(
+        dsn=sentry_dsn,
+        traces_sample_rate=float(os.getenv("SENTRY_TRACES_RATE", "0.1")),
+    )
 
 app = FastAPI(
     title="D'Naida API",

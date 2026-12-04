@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { catchError, forkJoin, of } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { AuthService } from './auth.service';
+import { ToastService } from './toast.service';
 import {
   BoletaVenta,
   CambioRegistro,
@@ -30,6 +31,7 @@ import {
 export class DnaidaStoreService {
   private http = inject(HttpClient);
   private auth = inject(AuthService);
+  private toast = inject(ToastService);
   readonly apiUrl = environment.apiUrl;
 
   readonly backendConectado = signal(false);
@@ -91,6 +93,11 @@ export class DnaidaStoreService {
       this.usuarioActual.set(sesion.nombre);
       this.usuarioIdActual.set(sesion.id_usuario);
     }
+  }
+
+  private reportarError(mensaje: string): void {
+    this.ultimoError.set(mensaje);
+    this.toast.error(mensaje);
   }
 
   private fechaHoyCorta(): string {
@@ -633,7 +640,7 @@ export class DnaidaStoreService {
     };
 
     if (!payload.nombre) {
-      alert('Ingresa el nombre del cliente.');
+      this.toast.aviso('Ingresa el nombre del cliente.');
       return;
     }
 
@@ -642,7 +649,7 @@ export class DnaidaStoreService {
 
       if (!idReal) {
         console.error('No se encontró el ID real del cliente:', editId);
-        alert('No se pudo actualizar el cliente porque no se encontró su registro en la base de datos. Actualiza la página e inténtalo nuevamente.');
+        this.toast.error('No se encontró el registro del cliente en la base de datos. Actualiza la página e inténtalo nuevamente.');
         return;
       }
 
@@ -653,11 +660,11 @@ export class DnaidaStoreService {
           );
 
           console.log('Cliente actualizado en Neon:', actualizado);
-          alert('Cliente actualizado correctamente.');
+          this.toast.exito('Cliente actualizado correctamente.');
         },
         error: (error) => {
           console.error('Error al actualizar cliente:', error);
-          alert(error.error?.detail || 'No se pudo actualizar el cliente en la base de datos.');
+          this.reportarError(error.error?.detail || 'No se pudo actualizar el cliente en la base de datos.');
         }
       });
 
@@ -668,7 +675,7 @@ export class DnaidaStoreService {
       next: (created) => {
         if (!created?.id_cliente) {
           console.error('La API no devolvió el ID del cliente creado:', created);
-          alert('El servidor no confirmó el registro del cliente. Actualiza la lista antes de volver a intentarlo.');
+          this.toast.error('El servidor no confirmó el registro del cliente. Actualiza la lista antes de volver a intentarlo.');
           return;
         }
 
@@ -689,11 +696,11 @@ export class DnaidaStoreService {
         }));
 
         console.log('Cliente guardado en Neon:', created);
-        alert('Cliente registrado y guardado correctamente.');
+        this.toast.exito('Cliente registrado y guardado correctamente.');
       },
       error: (error) => {
         console.error('Error al registrar cliente:', error);
-        alert(error.error?.detail || 'No se pudo guardar el cliente en la base de datos.');
+        this.reportarError(error.error?.detail || 'No se pudo guardar el cliente en la base de datos.');
       }
     });
   }
