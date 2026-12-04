@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 from typing import List
 from app.core.database import get_db
@@ -9,8 +9,12 @@ router = APIRouter()
 
 # 1. Listar todos los proveedores
 @router.get("/", response_model=List[ProveedorResponse])
-def listar_proveedores(db: Session = Depends(get_db)):
-    return db.query(Proveedor).all()
+def listar_proveedores(
+    skip: int = Query(default=0, ge=0),
+    limit: int = Query(default=200, ge=1, le=500),
+    db: Session = Depends(get_db),
+):
+    return db.query(Proveedor).offset(skip).limit(limit).all()
 
 # 2. Obtener un proveedor por ID
 @router.get("/{id_proveedor}", response_model=ProveedorResponse)

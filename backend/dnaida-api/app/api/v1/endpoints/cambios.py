@@ -1,5 +1,5 @@
-from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy.orm import Session
+from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy.orm import Session, selectinload
 from pydantic import BaseModel
 from typing import Optional, List
 from decimal import Decimal
@@ -35,13 +35,22 @@ class CambioResponse(BaseModel):
     precio_unit_nuevo: Optional[Decimal] = None
 
 @router.get("/", response_model=List[CambioResponse])
-def listar_cambios(db: Session = Depends(get_db)):
-    cambios = db.query(CambioMercaderia).order_by(CambioMercaderia.id_cambio_mercaderia.desc()).all()
+def listar_cambios(
+    skip: int = Query(default=0, ge=0),
+    limit: int = Query(default=100, ge=1, le=500),
+    db: Session = Depends(get_db),
+):
+    cambios = (
+        db.query(CambioMercaderia)
+        .options(selectinload(CambioMercaderia.devoluciones))
+        .order_by(CambioMercaderia.id_cambio_mercaderia.desc())
+        .offset(skip)
+        .limit(limit)
+        .all()
+    )
     resultado = []
     for c in cambios:
-        det = db.query(DetalleDevolucion).filter(
-            DetalleDevolucion.id_cambio_mercaderia == c.id_cambio_mercaderia
-        ).first()
+        det = c.devoluciones[0] if c.devoluciones else None
         resultado.append(
             CambioResponse(
                 id_cambio_mercaderia=c.id_cambio_mercaderia,

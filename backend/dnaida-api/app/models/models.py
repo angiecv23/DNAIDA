@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, Numeric, DateTime, ForeignKey, LargeBinary, Text
+from sqlalchemy import Boolean, Column, Integer, String, Numeric, DateTime, ForeignKey, LargeBinary, Text
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 from app.core.database import Base
@@ -87,6 +87,7 @@ class Venta(Base):
     metodo_pago = Column(String(45))  # Efectivo, Yape
     usuario_id = Column(Integer, ForeignKey("usuario.id_usuario"))
     caja_realizacion_id = Column(Integer, ForeignKey("caja_realizacion.id_caja_realizacion"))
+    detalles = relationship("DetalleVenta", backref="venta", lazy="select")
 
 class DetalleVenta(Base):
     __tablename__ = "detalle_venta"
@@ -116,6 +117,7 @@ class CambioMercaderia(Base):
     observacion = Column(String(255))
     venta_id = Column(Integer, ForeignKey("venta.id_venta"))
     usuario_id = Column(Integer, ForeignKey("usuario.id_usuario"))
+    devoluciones = relationship("DetalleDevolucion", backref="cambio", lazy="select")
 
 class DetalleDevolucion(Base):
     __tablename__ = "detalle_devolucion"
@@ -149,6 +151,7 @@ class Cliente(Base):
     total_pedidos = Column(Integer, default=0)
     ruc = Column(String(20))
     nombre_negocio = Column(String(100))
+    activo = Column(Boolean, default=True, nullable=False)
 
 class PedidoProvincia(Base):
     __tablename__ = "pedido_provincia"
@@ -170,6 +173,7 @@ class Proveedor(Base):
     ruc = Column(String(20))
     telefono = Column(String(45))
     material = Column(String(100))
+    activo = Column(Boolean, default=True, nullable=False)
 
 class Insumos(Base):
     __tablename__ = "insumos"
@@ -190,6 +194,7 @@ class Compra(Base):
     fecha_compra = Column(DateTime, default=func.now())
     fecha_recepcion = Column(DateTime, nullable=True)
     cant_recibidas = Column(Integer, default=0)
+    detalles = relationship("InsumosHasProveedor", backref="compra", lazy="select")
 
 class InsumosHasProveedor(Base):
     __tablename__ = "insumos_has_proveedor"

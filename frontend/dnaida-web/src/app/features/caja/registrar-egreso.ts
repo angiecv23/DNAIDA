@@ -132,15 +132,21 @@ export class RegistrarEgreso {
 
   tipoSeleccionado = signal<TipoEgreso>('Luz');
   monto = signal(30);
-  fecha = signal('16/11/2026 · 09:15');
+  fecha = signal(
+    `${new Date().toLocaleDateString('es-PE')} · ${new Date().toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' })}`
+  );
   pagadoCon = signal('Efectivo de caja');
   responsable = signal(this.store.usuarioActual());
-  detalle = signal('Recibo noviembre · Luz del Sur');
+  detalle = signal('');
   nombreFoto = signal('');
   error = signal('');
 
   readonly efectivoDespues = computed(() => {
-    const base = this.store.montoApertura() + 331 - this.store.egresosHoyTotal();
+    const ventasEfectivo = this.store
+      .boletas()
+      .filter(b => b.metodoPago === 'Efectivo')
+      .reduce((acc, b) => acc + b.total, 0);
+    const base = this.store.montoApertura() + ventasEfectivo - this.store.egresosHoyTotal();
     return base - (Number(this.monto()) || 0);
   });
 

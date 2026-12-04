@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 from typing import List
 from app.core.database import get_db
@@ -15,8 +15,12 @@ router = APIRouter()
 
 # 1. Listar todos los productos
 @router.get("/", response_model=List[ProductoResponse])
-def listar_productos(db: Session = Depends(get_db)):
-    return db.query(Producto).all()
+def listar_productos(
+    skip: int = Query(default=0, ge=0),
+    limit: int = Query(default=200, ge=1, le=500),
+    db: Session = Depends(get_db),
+):
+    return db.query(Producto).offset(skip).limit(limit).all()
 
 # 2. Listar productos con stock bajo (alertas)
 @router.get("/alertas/stock-bajo", response_model=List[ProductoResponse])

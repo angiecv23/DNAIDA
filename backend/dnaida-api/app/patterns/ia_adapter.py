@@ -69,7 +69,7 @@ class ReglasLocalesIA:
                     partes.append(f"Última respuesta por WhatsApp ({ultimo['telefono']}): \"{ultimo['contenido']}\"")
             return "\n".join(partes) if partes else MENSAJE_SIN_DATOS
 
-        if "venta" in lower or "gan" in lower or "resumen" in lower or "reporte" in lower:
+        if "venta" in lower or "ganancia" in lower or "resumen" in lower or "reporte" in lower:
             return (
                 f"Resumen desde PostgreSQL: {resumen.get('total_ventas_count', 0)} ventas registradas "
                 f"por S/ {resumen.get('ventas_total', 0):,.2f}, compras totales por "

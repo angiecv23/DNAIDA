@@ -1,6 +1,24 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { catchError, forkJoin, of } from 'rxjs';
+import { environment } from '../../../environments/environment';
+import { AuthService } from './auth.service';
+import { ToastService } from './toast.service';
+import {
+  AgenciaApi,
+  CajaApi,
+  CambioApi,
+  ClienteApi,
+  CompraApi,
+  DenominacionApi,
+  EgresoApi,
+  EstructuraCostoApi,
+  LoteApi,
+  PedidoProvinciaApi,
+  ProductoApi,
+  ProveedorApi,
+  VentaApi
+} from '../models/api.models';
 import {
   BoletaVenta,
   CambioRegistro,
@@ -27,13 +45,21 @@ import {
 @Injectable({ providedIn: 'root' })
 export class DnaidaStoreService {
   private http = inject(HttpClient);
-  readonly apiUrl = 'https://dnaida.onrender.com/api/v1';
+  private auth = inject(AuthService);
+  private toast = inject(ToastService);
+  readonly apiUrl = environment.apiUrl;
 
   readonly backendConectado = signal(false);
+  readonly cargando = signal(false);
+  readonly ultimoError = signal<string | null>(null);
   readonly cajaIdActual = signal<number>(0);
+  readonly usuarioIdActual = signal<number>(1);
   readonly productoIdMap = signal<Record<string, number>>({});
   readonly clienteIdMap = signal<Record<string, number>>({});
   readonly proveedorIdMap = signal<Record<string, number>>({});
+  readonly ventaIdMap = signal<Record<string, number>>({});
+  readonly pedidoVentaIdMap = signal<Record<string, number>>({});
+  readonly agenciaNombreIdMap = signal<Record<string, number>>({});
 
   readonly usuarioActual = signal('Naida');
   readonly cajaAbierta = signal(false);
@@ -70,26 +96,106 @@ export class DnaidaStoreService {
   readonly sugerenciasIA = signal<SugerenciaIA[]>([]);
 
   constructor() {
-    this.cargarDesdeApi();
+    this.sincronizarSesionDesdeAuth();
+    if (this.auth.estaAutenticado()) {
+      this.cargarDesdeApi();
+    }
+  }
+
+  sincronizarSesionDesdeAuth(): void {
+    const sesion = this.auth.usuario();
+    if (sesion) {
+      this.usuarioActual.set(sesion.nombre);
+      this.usuarioIdActual.set(sesion.id_usuario);
+    }
+  }
+
+  private reportarError(mensaje: string): void {
+    this.ultimoError.set(mensaje);
+    this.toast.error(mensaje);
+  }
+
+  private fechaHoyCorta(): string {
+    return new Date().toLocaleDateString('es-PE');
+  }
+
+  private fechaHoyLarga(): string {
+    return `${new Date().toLocaleDateString('es-PE', {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric'
+    })} · Hoy`;
+  }
+
+  private fechaHoyDiaMes(): string {
+    return `${new Date().toLocaleDateString('es-PE', {
+      day: '2-digit',
+      month: '2-digit'
+    })} · Hoy`;
+  }
+
+  private mapEstadoPedidoDesdeApi(estado?: string): EstadoPedidoProvincia {
+    const norm = (estado || '').toUpperCase();
+    if (norm === 'ENTREGADO') return 'Entregado';
+    if (norm === 'DEPOSITADO') return 'Depositado';
+    if (norm === 'ENVIADO' || norm === 'EMBARCADO') return 'Enviado';
+    if (norm === 'PAGADO') return 'Pagado';
+    if (norm === 'AUTORIZADO') return 'Autorizado';
+    return 'Cotizado';
+  }
+
+  private mapEstadoPedidoHaciaApi(estado: EstadoPedidoProvincia): string {
+    const mapa: Record<EstadoPedidoProvincia, string> = {
+      Cotizado: 'PREPARACION',
+      Autorizado: 'AUTORIZADO',
+      Pagado: 'PAGADO',
+      Enviado: 'EMBARCADO',
+      Entregado: 'ENTREGADO',
+      Depositado: 'DEPOSITADO'
+    };
+    return mapa[estado] ?? estado.toUpperCase();
   }
 
   cargarDesdeApi(): void {
+    this.cargando.set(true);
+    this.ultimoError.set(null);
     forkJoin({
-      productos: this.http.get<any[]>(`${this.apiUrl}/productos/`).pipe(catchError(() => of(null))),
-      costos: this.http.get<any[]>(`${this.apiUrl}/costos/`).pipe(catchError(() => of(null))),
-      clientes: this.http.get<any[]>(`${this.apiUrl}/clientes/`).pipe(catchError(() => of(null))),
-      proveedores: this.http.get<any[]>(`${this.apiUrl}/proveedores/`).pipe(catchError(() => of(null))),
-      ventas: this.http.get<any[]>(`${this.apiUrl}/ventas/`).pipe(catchError(() => of(null))),
-      egresos: this.http.get<any[]>(`${this.apiUrl}/caja/egresos`).pipe(catchError(() => of(null))),
-      cajaAbierta: this.http.get<any>(`${this.apiUrl}/caja/abierta`).pipe(catchError(() => of(null))),
-      lotes: this.http.get<any[]>(`${this.apiUrl}/produccion/lotes`).pipe(catchError(() => of(null)))
+      productos: this.http.get<ProductoApi[]>(`${this.apiUrl}/productos/`).pipe(catchError(() => of(null))),
+      costos: this.http.get<EstructuraCostoApi[]>(`${this.apiUrl}/costos/`).pipe(catchError(() => of(null))),
+      clientes: this.http.get<ClienteApi[]>(`${this.apiUrl}/clientes/`).pipe(catchError(() => of(null))),
+      proveedores: this.http.get<ProveedorApi[]>(`${this.apiUrl}/proveedores/`).pipe(catchError(() => of(null))),
+      ventas: this.http.get<VentaApi[]>(`${this.apiUrl}/ventas/`).pipe(catchError(() => of(null))),
+      egresos: this.http.get<EgresoApi[]>(`${this.apiUrl}/caja/egresos`).pipe(catchError(() => of(null))),
+      cajaAbierta: this.http.get<CajaApi>(`${this.apiUrl}/caja/abierta`).pipe(catchError(() => of(null))),
+      denominaciones: this.http.get<DenominacionApi[]>(`${this.apiUrl}/caja/denominaciones`).pipe(catchError(() => of(null))),
+      cambios: this.http.get<CambioApi[]>(`${this.apiUrl}/cambios/`).pipe(catchError(() => of(null))),
+      compras: this.http.get<CompraApi[]>(`${this.apiUrl}/compras/`).pipe(catchError(() => of(null))),
+      agencias: this.http.get<AgenciaApi[]>(`${this.apiUrl}/pedidos-provincia/agencias`).pipe(catchError(() => of(null))),
+      pedidosProvincia: this.http.get<PedidoProvinciaApi[]>(`${this.apiUrl}/pedidos-provincia/`).pipe(catchError(() => of(null))),
+      lotes: this.http.get<LoteApi[]>(`${this.apiUrl}/produccion/lotes`).pipe(catchError(() => of(null)))
     }).subscribe(res => {
+      this.cargando.set(false);
+      const prodById = new Map<number, ProductoApi>();
+      const agenciaById = new Map<number, AgenciaApi>();
+      const clienteById = new Map<number, ClienteApi>();
+      const proveedorById = new Map<number, ProveedorApi>();
+
+      const agenciaNombreMap: Record<string, number> = {};
+      for (const ag of res.agencias ?? []) {
+        agenciaById.set(ag.id_agencia, ag);
+        if (ag.nombre) {
+          agenciaNombreMap[ag.nombre.toLowerCase()] = ag.id_agencia;
+        }
+      }
+      this.agenciaNombreIdMap.set(agenciaNombreMap);
+
       if (res.productos) {
         this.backendConectado.set(true);
         const prodMap: Record<string, number> = {};
         const costosMap = new Map((res.costos ?? []).map(c => [c.codigo, c]));
         this.productos.set(
           res.productos.map(p => {
+            prodById.set(p.id_producto, p);
             prodMap[p.codigo] = p.id_producto;
             const c = costosMap.get(p.codigo);
             return {
@@ -130,8 +236,10 @@ export class DnaidaStoreService {
         const cliMap: Record<string, number> = {};
         this.clientes.set(
           res.clientes.map(c => {
+            clienteById.set(c.id_cliente, c);
             const idStr = `CL-${c.id_cliente}`;
             cliMap[idStr] = c.id_cliente;
+            const ag = c.agencia_preferida_id != null ? agenciaById.get(c.agencia_preferida_id) : undefined;
             return {
               id: idStr,
               nombre: `${c.nombre}${c.apellido ? ' ' + c.apellido : ''}`.trim(),
@@ -139,10 +247,10 @@ export class DnaidaStoreService {
               documento: c.ruc || c.dni || '',
               negocio: c.nombre_negocio || '',
               ciudad: c.ciudad || '',
-              agenciaPreferida: 'Shalom',
+              agenciaPreferida: ag?.nombre || 'Shalom',
               pedidos: c.total_pedidos || 0,
               comprado: 0,
-              activo: true
+              activo: c.activo ?? true
             };
           })
         );
@@ -153,8 +261,10 @@ export class DnaidaStoreService {
         const provMap: Record<string, number> = {};
         this.proveedores.set(
           res.proveedores.map(p => {
+            proveedorById.set(p.id_proveedor, p);
             const idStr = `PR-${p.id_proveedor}`;
             provMap[p.nombre] = p.id_proveedor;
+            provMap[idStr] = p.id_proveedor;
             const [mat, precio] = (p.material || '').split('·').map((s: string) => s.trim());
             return {
               id: idStr,
@@ -164,7 +274,7 @@ export class DnaidaStoreService {
               precioReferencia: precio || 'Por cotizar',
               contacto: p.apellido || 'Contacto',
               telefono: p.telefono || '',
-              activo: true
+              activo: p.activo ?? true
             };
           })
         );
@@ -181,6 +291,17 @@ export class DnaidaStoreService {
         this.montoApertura.set(0);
       }
 
+      if (Array.isArray(res.denominaciones)) {
+        this.denominacionesIniciales.set(
+          res.denominaciones.map(d => ({
+            id: String(d.id_tipo_dinero),
+            etiqueta: d.tipo,
+            valor: Number(d.valor),
+            cantidad: 0
+          }))
+        );
+      }
+
       if (res.egresos) {
         this.egresos.set(
           res.egresos.map(e => ({
@@ -195,14 +316,19 @@ export class DnaidaStoreService {
         );
       }
 
+      const ventasById = new Map<number, VentaApi>();
       if (Array.isArray(res.ventas)) {
+        const vMap: Record<string, number> = {};
         this.boletas.set(
           res.ventas.map(v => {
-            const piezas = (v.detalles ?? []).reduce((s: number, d: any) => s + (d.cantidad_piezas || 0), 0);
+            ventasById.set(v.id_venta, v);
+            const piezas = (v.detalles ?? []).reduce((s, d) => s + (d.cantidad_piezas || 0), 0);
             const dt = new Date(v.fecha_venta);
             const { nivel } = this.nivelPorCantidad(piezas);
+            const numero = `B001-${String(124 + v.id_venta).padStart(5, '0')}`;
+            vMap[numero] = v.id_venta;
             return {
-              numero: `B001-${String(124 + v.id_venta).padStart(5, '0')}`,
+              numero,
               fecha: dt.toLocaleDateString('es-PE'),
               hora: dt.toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit' }),
               tipoVenta: 'En el momento',
@@ -212,32 +338,141 @@ export class DnaidaStoreService {
               estado: 'Emitida',
               total: Number(v.total),
               piezas,
-              items: (v.detalles ?? []).map((d: any) => ({
-                codigo: `ID-${d.producto_id}`,
-                nombre: `Producto #${d.producto_id}`,
-                talla: '-',
-                color: '-',
-                cantidad: d.cantidad_piezas,
-                precioUnitario: d.cantidad_piezas ? Number(d.sub_total) / d.cantidad_piezas : 0,
-                subtotal: Number(d.sub_total)
-              }))
+              items: (v.detalles ?? []).map(d => {
+                const prod = prodById.get(d.producto_id);
+                return {
+                  codigo: prod?.codigo || `ID-${d.producto_id}`,
+                  nombre: prod?.nombre || `Producto #${d.producto_id}`,
+                  talla: prod?.talla || '-',
+                  color: prod?.color || '-',
+                  cantidad: d.cantidad_piezas,
+                  precioUnitario: d.cantidad_piezas ? Number(d.sub_total) / d.cantidad_piezas : 0,
+                  subtotal: Number(d.sub_total)
+                };
+              })
+            };
+          })
+        );
+        this.ventaIdMap.set(vMap);
+      }
+
+      if (Array.isArray(res.cambios)) {
+        this.cambios.set(
+          res.cambios.map(c => {
+            const dev = c.producto_devuelto_id != null ? prodById.get(c.producto_devuelto_id) : undefined;
+            const nuevo = c.producto_nuevo_id != null ? prodById.get(c.producto_nuevo_id) : undefined;
+            const dt = c.fecha_cambio ? new Date(c.fecha_cambio) : new Date();
+            return {
+              codigo: `C-${String(c.id_cambio_mercaderia).padStart(5, '0')}`,
+              fecha: dt.toLocaleDateString('es-PE', { day: 'numeric', month: 'long', year: 'numeric' }),
+              boletaOriginal: `B001-${String(124 + c.venta_id).padStart(5, '0')}`,
+              prendaDevuelta: {
+                codigo: dev?.codigo || `ID-${c.producto_devuelto_id ?? 0}`,
+                nombre: dev?.nombre || `Producto #${c.producto_devuelto_id ?? 0}`,
+                talla: dev?.talla || '-',
+                color: dev?.color || '-',
+                precioPagado: Number(c.precio_unit_devuelto ?? 0)
+              },
+              prendaEntregada: {
+                codigo: nuevo?.codigo || `ID-${c.producto_nuevo_id ?? 0}`,
+                nombre: nuevo?.nombre || `Producto #${c.producto_nuevo_id ?? 0}`,
+                talla: nuevo?.talla || '-',
+                color: nuevo?.color || '-',
+                precioVigente: Number(c.precio_unit_nuevo ?? 0)
+              },
+              nivelConservado: c.observacion || c.tipo_diferencia || 'Cambio registrado',
+              diferencia: Number(c.diferencia_monto ?? 0)
             };
           })
         );
       }
 
+      if (Array.isArray(res.compras)) {
+        this.compras.set(
+          res.compras.map(c => {
+            const det = (c.detalles ?? [])[0];
+            const prov = det ? proveedorById.get(det.proveedor_id) : null;
+            const cantidad = Number(det?.cant_por_insumo ?? c.cant_recibidas ?? 0);
+            const total = Number(c.total ?? 0);
+            return {
+              id: `CM-${c.id_compra}`,
+              fecha: c.fecha_compra ? new Date(c.fecha_compra).toLocaleDateString('es-PE') : this.fechaHoyCorta(),
+              material: prov?.material?.split('·')[0]?.trim() || 'Insumo',
+              modalidad: cantidad >= 12 ? 'Por mayor' : 'Por menor',
+              color: '-',
+              cantidad,
+              unidad: 'Unidades',
+              precioUnitario: cantidad > 0 ? total / cantidad : total,
+              total,
+              proveedor: prov?.nombre || 'Proveedor'
+            };
+          })
+        );
+      }
+
+      if (Array.isArray(res.pedidosProvincia)) {
+        const pvMap: Record<string, number> = {};
+        this.pedidosProvincia.set(
+          res.pedidosProvincia.map(p => {
+            const idStr = `PV-${String(p.venta_id).padStart(4, '0')}`;
+            pvMap[idStr] = p.venta_id;
+            const cli = clienteById.get(p.cliente_id);
+            const ag = agenciaById.get(p.agencia_transporte_id);
+            const venta = ventasById.get(p.venta_id);
+            const primerDet = (venta?.detalles ?? [])[0];
+            const prod = primerDet ? prodById.get(primerDet.producto_id) : null;
+            const piezasTotal = (venta?.detalles ?? []).reduce((s: number, d: any) => s + (d.cantidad_piezas || 0), 0);
+            const total = Number(venta?.total ?? 0);
+            const estado = this.mapEstadoPedidoDesdeApi(p.estado_envio);
+            const fechaBase = venta?.fecha_venta
+              ? new Date(venta.fecha_venta).toLocaleDateString('es-PE')
+              : this.fechaHoyCorta();
+            return {
+              id: idStr,
+              clienteId: `CL-${p.cliente_id}`,
+              clienteNombre: cli ? `${cli.nombre}${cli.apellido ? ' ' + cli.apellido : ''}`.trim() : `Cliente #${p.cliente_id}`,
+              clienteTelefono: cli?.telefono || '',
+              negocio: cli?.nombre_negocio || '',
+              destino: cli?.ciudad || 'Provincia',
+              articulo: prod?.nombre || 'Pedido provincial',
+              precioPorPieza: piezasTotal > 0 ? total / piezasTotal : 0,
+              piezasRosa: piezasTotal,
+              piezasCeleste: 0,
+              piezasTotal,
+              taller: 'Taller Rosita',
+              responsable: this.usuarioActual(),
+              agencia: ag?.nombre || 'Shalom',
+              modalidad: 'Agencia',
+              pasaje: 0,
+              formaPago: venta?.metodo_pago === 'Contra entrega' ? 'Contra entrega' : 'Adelantado',
+              adelanto: 0,
+              totalConEnvio: total,
+              estado,
+              fechaCreacion: fechaBase,
+              seguimiento: [{ estado, fecha: fechaBase, detalle: `Estado actual: ${p.estado_envio}` }]
+            };
+          })
+        );
+        this.pedidoVentaIdMap.set(pvMap);
+      }
+
       if (Array.isArray(res.lotes)) {
         this.lotes.set(
-          res.lotes.map(l => ({
-            codigo: l.id_lote,
-            producto: `Producto #${l.producto_id}`,
-            productoCodigo: `ID-${l.producto_id}`,
-            piezas: l.cant_piezas_pedidas ?? 0,
-            estado: (l.estado as EstadoLote) || 'Corte',
-            entregaPrevista: l.fecha_recepcion ? new Date(l.fecha_recepcion).toLocaleDateString('es-PE') : '20/11',
-            taller: 'Taller Rosita',
-            responsable: 'Carmen'
-          }))
+          res.lotes.map(l => {
+            const prod = prodById.get(l.producto_id);
+            return {
+              codigo: l.id_lote,
+              producto: prod?.nombre || `Producto #${l.producto_id}`,
+              productoCodigo: prod?.codigo || `ID-${l.producto_id}`,
+              piezas: l.cant_piezas_pedidas ?? 0,
+              estado: (l.estado as EstadoLote) || 'Corte',
+              entregaPrevista: l.fecha_recepcion
+                ? new Date(l.fecha_recepcion).toLocaleDateString('es-PE')
+                : this.fechaHoyCorta(),
+              taller: 'Taller Rosita',
+              responsable: 'Carmen'
+            };
+          })
         );
       }
     });
@@ -282,7 +517,7 @@ export class DnaidaStoreService {
 
     const nueva: BoletaVenta = {
       numero,
-      fecha: '16/11/2026',
+      fecha: this.fechaHoyCorta(),
       hora,
       tipoVenta: 'En el momento',
       nivel,
@@ -308,14 +543,23 @@ export class DnaidaStoreService {
 
     if (detalles.length) {
       this.http
-        .post(`${this.apiUrl}/ventas/`, {
+        .post<any>(`${this.apiUrl}/ventas/`, {
           metodo_pago: metodoPago,
-          usuario_id: 1,
-          caja_realizacion_id: this.cajaIdActual(),
+          usuario_id: this.usuarioIdActual(),
+          caja_realizacion_id: this.cajaIdActual() || null,
           detalles
         })
-        .pipe(catchError(() => of(null)))
-        .subscribe();
+        .pipe(
+          catchError(err => {
+            this.ultimoError.set(err?.error?.detail || 'No se pudo registrar la venta en el servidor.');
+            return of(null);
+          })
+        )
+        .subscribe(created => {
+          if (created?.id_venta) {
+            this.ventaIdMap.update(m => ({ ...m, [numero]: created.id_venta }));
+          }
+        });
     }
 
     return nueva;
@@ -328,7 +572,7 @@ export class DnaidaStoreService {
         if (!usado) return p;
         const nuevoSaldo = Math.max(0, p.stock - usado);
         this.kardex.update(k => [
-          { id: `K-${Date.now()}-${p.codigo}`, productoCodigo: p.codigo, fecha: '16/11 · Hoy', tipo: 'Salida', cantidadTexto: `−${usado}`, saldo: nuevoSaldo, motivo: `Venta · ${boletaNum}` },
+          { id: `K-${Date.now()}-${p.codigo}`, productoCodigo: p.codigo, fecha: this.fechaHoyDiaMes(), tipo: 'Salida', cantidadTexto: `−${usado}`, saldo: nuevoSaldo, motivo: `Venta · ${boletaNum}` },
           ...k
         ]);
         return { ...p, stock: nuevoSaldo };
@@ -338,16 +582,17 @@ export class DnaidaStoreService {
 
   registrarCambio(cambio: Omit<CambioRegistro, 'codigo' | 'fecha'>): CambioRegistro {
     const codigo = `C-000${17 + this.cambios().length}`;
-    const registro: CambioRegistro = { ...cambio, codigo, fecha: '16 de noviembre de 2026 · Hoy' };
+    const registro: CambioRegistro = { ...cambio, codigo, fecha: this.fechaHoyLarga() };
     this.cambios.update(list => [registro, ...list]);
 
     const idMap = this.productoIdMap();
     const devId = idMap[cambio.prendaDevuelta.codigo];
     const newId = idMap[cambio.prendaEntregada.codigo];
+    const ventaId = this.ventaIdMap()[cambio.boletaOriginal] ?? 1;
     if (devId && newId) {
       this.http
         .post(`${this.apiUrl}/cambios/`, {
-          venta_id: 1,
+          venta_id: ventaId,
           producto_devuelto_id: devId,
           producto_nuevo_id: newId,
           cantidad_devuelta: 1,
@@ -355,9 +600,14 @@ export class DnaidaStoreService {
           cantidad_nueva: 1,
           precio_unit_nuevo: cambio.prendaEntregada.precioVigente,
           observacion: cambio.nivelConservado,
-          usuario_id: 1
+          usuario_id: this.usuarioIdActual()
         })
-        .pipe(catchError(() => of(null)))
+        .pipe(
+          catchError(err => {
+            this.ultimoError.set(err?.error?.detail || 'No se pudo registrar el cambio en el servidor.');
+            return of(null);
+          })
+        )
         .subscribe();
     }
     return registro;
@@ -370,15 +620,20 @@ export class DnaidaStoreService {
 
     this.http
       .post(`${this.apiUrl}/caja/egresos`, {
-        caja_realizacion_id: this.cajaIdActual(),
-        usuario_id: 1,
+        caja_realizacion_id: this.cajaIdActual() || null,
+        usuario_id: this.usuarioIdActual(),
         concepto: egreso.concepto,
         detalle: egreso.detalle,
         importe: egreso.importe,
         pagado_con: egreso.pagadoCon,
         responsable: egreso.responsable
       })
-      .pipe(catchError(() => of(null)))
+      .pipe(
+        catchError(err => {
+          this.ultimoError.set(err?.error?.detail || 'No se pudo registrar el egreso en el servidor.');
+          return of(null);
+        })
+      )
       .subscribe();
   }
 
@@ -386,7 +641,7 @@ export class DnaidaStoreService {
     cliente: Omit<Cliente, 'id' | 'pedidos' | 'comprado' | 'activo'>,
     editId?: string
   ): void {
-    const partes = (cliente.nombre || '').trim().split(/\\s+/).filter(Boolean);
+    const partes = (cliente.nombre || '').trim().split(/\s+/).filter(Boolean);
     const documento = (cliente.documento || '').trim();
 
     const payload = {
@@ -400,7 +655,7 @@ export class DnaidaStoreService {
     };
 
     if (!payload.nombre) {
-      alert('Ingresa el nombre del cliente.');
+      this.toast.aviso('Ingresa el nombre del cliente.');
       return;
     }
 
@@ -409,7 +664,7 @@ export class DnaidaStoreService {
 
       if (!idReal) {
         console.error('No se encontró el ID real del cliente:', editId);
-        alert('No se pudo actualizar el cliente porque no se encontró su registro en la base de datos. Actualiza la página e inténtalo nuevamente.');
+        this.toast.error('No se encontró el registro del cliente en la base de datos. Actualiza la página e inténtalo nuevamente.');
         return;
       }
 
@@ -420,11 +675,11 @@ export class DnaidaStoreService {
           );
 
           console.log('Cliente actualizado en Neon:', actualizado);
-          alert('Cliente actualizado correctamente.');
+          this.toast.exito('Cliente actualizado correctamente.');
         },
         error: (error) => {
           console.error('Error al actualizar cliente:', error);
-          alert(error.error?.detail || 'No se pudo actualizar el cliente en la base de datos.');
+          this.reportarError(error.error?.detail || 'No se pudo actualizar el cliente en la base de datos.');
         }
       });
 
@@ -435,7 +690,7 @@ export class DnaidaStoreService {
       next: (created) => {
         if (!created?.id_cliente) {
           console.error('La API no devolvió el ID del cliente creado:', created);
-          alert('El servidor no confirmó el registro del cliente. Actualiza la lista antes de volver a intentarlo.');
+          this.toast.error('El servidor no confirmó el registro del cliente. Actualiza la lista antes de volver a intentarlo.');
           return;
         }
 
@@ -456,17 +711,33 @@ export class DnaidaStoreService {
         }));
 
         console.log('Cliente guardado en Neon:', created);
-        alert('Cliente registrado y guardado correctamente.');
+        this.toast.exito('Cliente registrado y guardado correctamente.');
       },
       error: (error) => {
         console.error('Error al registrar cliente:', error);
-        alert(error.error?.detail || 'No se pudo guardar el cliente en la base de datos.');
+        this.reportarError(error.error?.detail || 'No se pudo guardar el cliente en la base de datos.');
       }
     });
   }
 
   toggleClienteActivo(id: string): void {
-    this.clientes.update(list => list.map(c => (c.id === id ? { ...c, activo: !c.activo } : c)));
+    const actual = this.clientes().find(c => c.id === id);
+    if (!actual) return;
+    const nuevoEstado = !actual.activo;
+    this.clientes.update(list => list.map(c => (c.id === id ? { ...c, activo: nuevoEstado } : c)));
+
+    const idReal = this.clienteIdMap()[id];
+    if (idReal) {
+      this.http
+        .put(`${this.apiUrl}/clientes/${idReal}`, { activo: nuevoEstado })
+        .pipe(
+          catchError(err => {
+            this.ultimoError.set(err?.error?.detail || 'No se pudo actualizar el estado del cliente.');
+            return of(null);
+          })
+        )
+        .subscribe();
+    }
   }
 
   guardarProveedor(prov: Omit<Proveedor, 'id' | 'activo'>, editId?: string): void {
@@ -499,21 +770,42 @@ export class DnaidaStoreService {
   }
 
   toggleProveedorActivo(id: string): void {
-    this.proveedores.update(list => list.map(p => (p.id === id ? { ...p, activo: !p.activo } : p)));
+    const actual = this.proveedores().find(p => p.id === id);
+    if (!actual) return;
+    const nuevoEstado = !actual.activo;
+    this.proveedores.update(list => list.map(p => (p.id === id ? { ...p, activo: nuevoEstado } : p)));
+
+    const idReal = this.proveedorIdMap()[id] ?? this.proveedorIdMap()[actual.nombre];
+    if (idReal) {
+      this.http
+        .put(`${this.apiUrl}/proveedores/${idReal}`, { activo: nuevoEstado })
+        .pipe(
+          catchError(err => {
+            this.ultimoError.set(err?.error?.detail || 'No se pudo actualizar el estado del proveedor.');
+            return of(null);
+          })
+        )
+        .subscribe();
+    }
   }
 
   registrarCompra(compra: Omit<CompraMaterial, 'id' | 'fecha'>): void {
-    this.compras.update(list => [{ ...compra, id: `CM-${Date.now()}`, fecha: '16/11/2026' }, ...list]);
+    this.compras.update(list => [{ ...compra, id: `CM-${Date.now()}`, fecha: this.fechaHoyCorta() }, ...list]);
     const provId = this.proveedorIdMap()[compra.proveedor] ?? 1;
     this.http
       .post(`${this.apiUrl}/compras/`, {
-        usuario_id: 1,
-        caja_realizacion_id: this.cajaIdActual(),
+        usuario_id: this.usuarioIdActual(),
+        caja_realizacion_id: this.cajaIdActual() || null,
         cant_recibidas: compra.cantidad,
         cant_devueltas: 0,
         detalles: [{ insumos_id: 1, proveedor_id: provId, cant_por_insumo: compra.cantidad }]
       })
-      .pipe(catchError(() => of(null)))
+      .pipe(
+        catchError(err => {
+          this.ultimoError.set(err?.error?.detail || 'No se pudo registrar la compra en el servidor.');
+          return of(null);
+        })
+      )
       .subscribe();
   }
 
@@ -533,10 +825,41 @@ export class DnaidaStoreService {
     const nuevo: PedidoProvincia = {
       ...pedido,
       id,
-      fechaCreacion: '16/11/2026',
-      seguimiento: [{ estado: pedido.estado, fecha: '16/11 · Hoy', detalle: 'Pedido registrado' }]
+      fechaCreacion: this.fechaHoyCorta(),
+      seguimiento: [{ estado: pedido.estado, fecha: this.fechaHoyDiaMes(), detalle: 'Pedido registrado' }]
     };
     this.pedidosProvincia.update(list => [nuevo, ...list]);
+
+    const clienteIdReal = this.clienteIdMap()[pedido.clienteId];
+    const agenciaIdReal = this.agenciaNombreIdMap()[(pedido.agencia || '').toLowerCase()] ?? 1;
+    const prodMatch = this.productos().find(p => p.nombre === pedido.articulo);
+    const productoIdReal = prodMatch ? this.productoIdMap()[prodMatch.codigo] : undefined;
+
+    if (clienteIdReal) {
+      this.http
+        .post<any>(`${this.apiUrl}/pedidos-provincia/directo`, {
+          cliente_id: clienteIdReal,
+          agencia_transporte_id: agenciaIdReal,
+          producto_id: productoIdReal ?? null,
+          cantidad_piezas: pedido.piezasTotal || 100,
+          total: pedido.totalConEnvio,
+          metodo_pago: pedido.formaPago,
+          estado_envio: this.mapEstadoPedidoHaciaApi(pedido.estado),
+          usuario_id: this.usuarioIdActual(),
+          caja_realizacion_id: this.cajaIdActual() || null
+        })
+        .pipe(
+          catchError(err => {
+            this.ultimoError.set(err?.error?.detail || 'No se pudo guardar el pedido a provincia.');
+            return of(null);
+          })
+        )
+        .subscribe(created => {
+          if (created?.venta_id) {
+            this.pedidoVentaIdMap.update(m => ({ ...m, [id]: created.venta_id }));
+          }
+        });
+    }
     return nuevo;
   }
 
@@ -548,10 +871,36 @@ export class DnaidaStoreService {
           : p
       )
     );
+    const ventaId = this.pedidoVentaIdMap()[id];
+    if (ventaId) {
+      this.http
+        .put(`${this.apiUrl}/pedidos-provincia/${ventaId}/estado`, {
+          estado_envio: this.mapEstadoPedidoHaciaApi(estado)
+        })
+        .pipe(
+          catchError(err => {
+            this.ultimoError.set(err?.error?.detail || 'No se pudo actualizar el estado del pedido.');
+            return of(null);
+          })
+        )
+        .subscribe();
+    }
   }
 
   eliminarPedidoProvincia(id: string): void {
     this.pedidosProvincia.update(list => list.filter(p => p.id !== id));
+    const ventaId = this.pedidoVentaIdMap()[id];
+    if (ventaId) {
+      this.http
+        .delete(`${this.apiUrl}/pedidos-provincia/${ventaId}`)
+        .pipe(
+          catchError(err => {
+            this.ultimoError.set(err?.error?.detail || 'No se pudo eliminar el pedido a provincia.');
+            return of(null);
+          })
+        )
+        .subscribe();
+    }
   }
 
   actualizarProducto(codigo: string, cambios: Partial<ProductoCatalogo>): void {
@@ -622,7 +971,7 @@ export class DnaidaStoreService {
       .post(`${this.apiUrl}/produccion/lotes/${codigo}/recepcion`, {
         cantidad_recibida: cantidadBuena,
         prendas_observadas: 0,
-        usuario_id: 1
+        usuario_id: this.usuarioIdActual()
       })
       .pipe(catchError(() => of(null)))
       .subscribe();
@@ -634,7 +983,7 @@ export class DnaidaStoreService {
     this.cajaAbierta.set(true);
     this.http
       .post<any>(`${this.apiUrl}/caja/abrir`, {
-        usuario_id: 1,
+        usuario_id: this.usuarioIdActual(),
         monto_inicial: montoInicial
       })
       .pipe(catchError(() => of(null)))
@@ -659,14 +1008,13 @@ export class DnaidaStoreService {
   }
 
   iniciarSesion(usuario: string, password: string): void {
-    const nombreFormateado = usuario.charAt(0).toUpperCase() + usuario.slice(1);
-    this.usuarioActual.set(nombreFormateado);
-    this.http
-      .post<any>(`${this.apiUrl}/auth/login`, { usuario, password })
+    this.auth
+      .login(usuario, password)
       .pipe(catchError(() => of(null)))
       .subscribe(res => {
-        if (res?.nombre) {
-          this.usuarioActual.set(res.nombre);
+        if (res) {
+          this.sincronizarSesionDesdeAuth();
+          this.cargarDesdeApi();
         }
       });
   }

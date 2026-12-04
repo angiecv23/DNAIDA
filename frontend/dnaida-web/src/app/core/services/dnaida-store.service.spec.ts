@@ -1,16 +1,20 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { AuthService } from './auth.service';
 import { DnaidaStoreService } from './dnaida-store.service';
 
 describe('DnaidaStoreService', () => {
   let service: DnaidaStoreService;
+  let authService: AuthService;
   let httpMock: HttpTestingController;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting(), DnaidaStoreService]
+      providers: [provideHttpClient(), provideHttpClientTesting(), AuthService, DnaidaStoreService]
     });
+    authService = TestBed.inject(AuthService);
+    authService.token.set('test-jwt-token');
     service = TestBed.inject(DnaidaStoreService);
     httpMock = TestBed.inject(HttpTestingController);
 
@@ -23,7 +27,11 @@ describe('DnaidaStoreService', () => {
       'ventas/',
       'caja/egresos',
       'caja/abierta',
+      'caja/denominaciones',
       'cambios/',
+      'compras/',
+      'pedidos-provincia/agencias',
+      'pedidos-provincia/',
       'produccion/lotes'
     ];
     for (const ep of endpoints) {
@@ -32,9 +40,13 @@ describe('DnaidaStoreService', () => {
         if (ep === 'caja/abierta') {
           r.flush({ id_caja_realizacion: 1, monto_inicial: 50 });
         } else if (ep === 'productos/') {
-          r.flush([{ id_producto: 1, nombre: 'Polo Dnaida', talla: 'M', color: 'Negro', stock_actual: 20, stock_minimo: 5, precio_venta: 45 }]);
+          r.flush([{ id_producto: 1, codigo: 'PL-001', nombre: 'Polo Dnaida', talla: 'M', color: 'Negro', stock_actual: 20, stock_minimo: 5, precio_venta: 45 }]);
         } else if (ep === 'clientes/') {
-          r.flush([{ id_cliente: 1, nombre: 'Ana', apellido: 'Perez', telefono: '999000111', ciudad: 'Lima' }]);
+          r.flush([{ id_cliente: 1, nombre: 'Ana', apellido: 'Perez', telefono: '999000111', ciudad: 'Lima', agencia_preferida_id: 1 }]);
+        } else if (ep === 'pedidos-provincia/agencias') {
+          r.flush([{ id_agencia: 1, nombre: 'Shalom' }]);
+        } else if (ep === 'pedidos-provincia/') {
+          r.flush([{ venta_id: 4, cliente_id: 1, agencia_transporte_id: 1, estado_envio: 'EMBARCADO' }]);
         } else {
           r.flush([]);
         }
@@ -44,6 +56,7 @@ describe('DnaidaStoreService', () => {
 
   afterEach(() => {
     httpMock.verify();
+    authService.logout();
   });
 
   it('should be created and load productos & clientes from API', () => {
@@ -98,5 +111,31 @@ describe('DnaidaStoreService', () => {
     expect(reqCerrar.request.method).toBe('PUT');
     expect(reqCerrar.request.body.efectivo_contado).toBe(300);
     reqCerrar.flush({ id_caja_realizacion: 10, estado: 'CERRADA' });
+  });
+
+  it('should load pedidosProvincia and PUT estado updates to backend API', () => {
+    expect(service.pedidosProvincia().length).toBe(1);
+    const pedidoId = service.pedidosProvincia()[0].id;
+    service.actualizarEstadoPedido(pedidoId, 'Entregado', 'Hoy', 'Recibido conforme');
+
+    const req = httpMock.expectOne(`${service.apiUrl}/pedidos-provincia/4/estado`);
+    expect(req.request.method).toBe('PUT');
+    expect(req.request.body.estado_envio).toBe('ENTREGADO');
+    req.flush({ venta_id: 4, estado_envio: 'ENTREGADO' });
+
+    service.eliminarPedidoProvincia(pedidoId);
+    const reqDel = httpMock.expectOne(`${service.apiUrl}/pedidos-provincia/4`);
+    expect(reqDel.request.method).toBe('DELETE');
+    reqDel.flush(null);
+  });
+
+  it('should PUT activo toggle for cliente to backend API', () => {
+    const cliId = service.clientes()[0].id;
+    service.toggleClienteActivo(cliId);
+
+    const req = httpMock.expectOne(`${service.apiUrl}/clientes/1`);
+    expect(req.request.method).toBe('PUT');
+    expect(req.request.body.activo).toBe(false);
+    req.flush({ id_cliente: 1, activo: false });
   });
 });

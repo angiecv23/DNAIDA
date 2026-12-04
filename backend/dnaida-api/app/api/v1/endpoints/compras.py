@@ -1,5 +1,5 @@
-from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy.orm import Session
+from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy.orm import Session, selectinload
 from typing import List
 from decimal import Decimal
 from app.core.database import get_db
@@ -85,30 +85,38 @@ def registrar_compra(compra_in: CompraCreate, db: Session = Depends(get_db)):
         ]
     )
 
-# 2. Listar todas las compras registradas
+# 2. Listar todas las compras registradas (sin N+1 y con paginación)
 @router.get("/", response_model=List[CompraResponse])
-def listar_compras(db: Session = Depends(get_db)):
-    compras = db.query(Compra).all()
-    resultado = []
-    for c in compras:
-        detalles = db.query(InsumosHasProveedor).filter(InsumosHasProveedor.compra_id == c.id_compra).all()
-        resultado.append(
-            CompraResponse(
-                id_compra=c.id_compra,
-                usuario_id=c.usuario_id,
-                caja_realizacion_id=c.caja_realizacion_id,
-                total=c.total,
-                fecha_compra=c.fecha_compra,
-                cant_recibidas=c.cant_recibidas,
-                cant_devueltas=c.cant_devueltas,
-                detalles=[
-                    DetalleCompraResponse(
-                        insumos_id=d.insumos_id,
-                        proveedor_id=d.proveedor_id,
-                        cant_por_insumo=d.cant_por_insumo,
-                        sub_total=d.sub_total
-                    ) for d in detalles
-                ]
-            )
+def listar_compras(
+    skip: int = Query(default=0, ge=0),
+    limit: int = Query(default=100, ge=1, le=500),
+    db: Session = Depends(get_db),
+):
+    compras = (
+        db.query(Compra)
+        .options(selectinload(Compra.detalles))
+        .order_by(Compra.id_compra.desc())
+        .offset(skip)
+        .limit(limit)
+        .all()
+    )
+    return [
+        CompraResponse(
+            id_compra=c.id_compra,
+            usuario_id=c.usuario_id,
+            caja_realizacion_id=c.caja_realizacion_id,
+            total=c.total,
+            fecha_compra=c.fecha_compra,
+            cant_recibidas=c.cant_recibidas,
+            cant_devueltas=c.cant_devueltas,
+            detalles=[
+                DetalleCompraResponse(
+                    insumos_id=d.insumos_id,
+                    proveedor_id=d.proveedor_id,
+                    cant_por_insumo=d.cant_por_insumo,
+                    sub_total=d.sub_total
+                ) for d in c.detalles
+            ]
         )
-    return resultado
+        for c in compras
+    ]

@@ -1,5 +1,6 @@
 from decimal import Decimal
 from sqlalchemy.orm import Session
+from app.core.security import hash_password
 from app.models.models import (
     Usuario, Producto, Taller, Lote, CajaRealizacion, TipoDinero,
     AgenciaTransporte, Cliente, Proveedor, Insumos, EstructuraCosto,
@@ -17,7 +18,7 @@ def seed_database(db: Session):
         apellido="Alvaro",
         correo="naida@dnaida.pe",
         telefono="987654321",
-        password_hash="dnaida2026"
+        password_hash=hash_password("dnaida2026")
     )
     carmen = Usuario(
         rol="Coordinadora de taller",
@@ -25,7 +26,7 @@ def seed_database(db: Session):
         apellido="Quispe",
         correo="carmen@dnaida.pe",
         telefono="987000111",
-        password_hash="taller2026"
+        password_hash=hash_password("taller2026")
     )
     db.add_all([naida, carmen])
     db.flush()
@@ -41,7 +42,7 @@ def seed_database(db: Session):
 
     # 3. Estructuras de costo
     db.add_all([
-        EstructuraCosto(codigo="BD-001", articulo="Body algodón", tela=8.0, hilo=0.5, taller=5.0, otros=1.5, precio1=29.0, precio3=25.0, precio2=22.0),
+        EstructuraCosto(codigo="BD-001", articulo="Body de algodón", tela=8.0, hilo=0.5, taller=5.0, otros=1.5, precio1=29.0, precio3=25.0, precio2=22.0),
         EstructuraCosto(codigo="CJ-002", articulo="Conjunto osito", tela=16.0, hilo=1.0, taller=10.0, otros=3.0, precio1=59.0, precio3=53.0, precio2=48.0),
         EstructuraCosto(codigo="PL-003", articulo="Polo arcoíris", tela=8.0, hilo=0.4, taller=4.0, otros=0.6, precio1=22.0, precio3=20.0, precio2=19.0),
         EstructuraCosto(codigo="PJ-004", articulo="Pijama estrellas", tela=11.0, hilo=0.8, taller=7.0, otros=1.2, precio1=39.0, precio3=34.0, precio2=30.0),

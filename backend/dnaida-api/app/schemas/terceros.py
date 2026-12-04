@@ -24,10 +24,12 @@ class ClienteUpdate(BaseModel):
     ruc: Optional[str] = None
     nombre_negocio: Optional[str] = None
     agencia_preferida_id: Optional[int] = None
+    activo: Optional[bool] = None
 
 class ClienteResponse(ClienteBase):
     id_cliente: int
     total_pedidos: int = 0
+    activo: bool = True
 
     class Config:
         from_attributes = True
@@ -49,9 +51,11 @@ class ProveedorUpdate(BaseModel):
     ruc: Optional[str] = None
     telefono: Optional[str] = None
     material: Optional[str] = None
+    activo: Optional[bool] = None
 
 class ProveedorResponse(ProveedorBase):
     id_proveedor: int
+    activo: bool = True
 
     class Config:
         from_attributes = True
