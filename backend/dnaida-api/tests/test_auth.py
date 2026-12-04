@@ -59,3 +59,43 @@ def test_endpoint_me_y_rbac_usuarios(client, admin_headers, taller_headers):
     ok = client.get("/api/v1/auth/usuarios", headers=admin_headers)
     assert ok.status_code == 200
     assert len(ok.json()) >= 2
+
+
+def test_crear_usuario_y_cambiar_password(client, admin_headers):
+    crear = client.post(
+        "/api/v1/auth/usuarios",
+        headers=admin_headers,
+        json={
+            "rol": "Vendedora",
+            "nombre": "Lucia",
+            "apellido": "Vega",
+            "correo": "lucia@dnaida.pe",
+            "telefono": "999111222",
+            "password": "claveInicial123",
+        },
+    )
+    assert crear.status_code == 201
+    assert crear.json()["correo"] == "lucia@dnaida.pe"
+
+    login = client.post(
+        "/api/v1/auth/login",
+        json={"usuario": "lucia@dnaida.pe", "password": "claveInicial123"},
+    )
+    assert login.status_code == 200
+    lucia_headers = {"Authorization": f"Bearer {login.json()['access_token']}"}
+
+    cambio = client.put(
+        "/api/v1/auth/cambiar-password",
+        headers=lucia_headers,
+        json={
+            "password_actual": "claveInicial123",
+            "password_nueva": "nuevaClave456",
+        },
+    )
+    assert cambio.status_code == 200
+
+    relogin = client.post(
+        "/api/v1/auth/login",
+        json={"usuario": "lucia@dnaida.pe", "password": "nuevaClave456"},
+    )
+    assert relogin.status_code == 200

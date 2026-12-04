@@ -122,5 +122,20 @@ describe('DnaidaStoreService', () => {
     expect(req.request.method).toBe('PUT');
     expect(req.request.body.estado_envio).toBe('ENTREGADO');
     req.flush({ venta_id: 4, estado_envio: 'ENTREGADO' });
+
+    service.eliminarPedidoProvincia(pedidoId);
+    const reqDel = httpMock.expectOne(`${service.apiUrl}/pedidos-provincia/4`);
+    expect(reqDel.request.method).toBe('DELETE');
+    reqDel.flush(null);
+  });
+
+  it('should PUT activo toggle for cliente to backend API', () => {
+    const cliId = service.clientes()[0].id;
+    service.toggleClienteActivo(cliId);
+
+    const req = httpMock.expectOne(`${service.apiUrl}/clientes/1`);
+    expect(req.request.method).toBe('PUT');
+    expect(req.request.body.activo).toBe(false);
+    req.flush({ id_cliente: 1, activo: false });
   });
 });

@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, Numeric, DateTime, ForeignKey, LargeBinary, Text
+from sqlalchemy import Boolean, Column, Integer, String, Numeric, DateTime, ForeignKey, LargeBinary, Text
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 from app.core.database import Base
@@ -151,6 +151,7 @@ class Cliente(Base):
     total_pedidos = Column(Integer, default=0)
     ruc = Column(String(20))
     nombre_negocio = Column(String(100))
+    activo = Column(Boolean, default=True, nullable=False)
 
 class PedidoProvincia(Base):
     __tablename__ = "pedido_provincia"
@@ -172,6 +173,7 @@ class Proveedor(Base):
     ruc = Column(String(20))
     telefono = Column(String(45))
     material = Column(String(100))
+    activo = Column(Boolean, default=True, nullable=False)
 
 class Insumos(Base):
     __tablename__ = "insumos"
