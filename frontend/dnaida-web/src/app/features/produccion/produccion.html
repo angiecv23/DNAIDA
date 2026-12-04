@@ -11,10 +11,42 @@
     <div class="dna-feedback">{{ mensaje() }}</div>
   }
 
+  <section class="dna-kpi-grid-3">
+    <article class="dna-kpi-card">
+      <span class="kpi-label">Lotes en proceso</span>
+      <strong class="kpi-value">{{ resumenProduccion().enProceso }}</strong>
+      <small class="kpi-hint">En corte, confección o acabado</small>
+    </article>
+    <article class="dna-kpi-card">
+      <span class="kpi-label">Piezas en taller</span>
+      <strong class="kpi-value">{{ resumenProduccion().piezasEnTaller }} uds.</strong>
+      <small class="kpi-hint">Pendientes de ingreso a stock</small>
+    </article>
+    <article class="dna-kpi-card">
+      <span class="kpi-label">Lotes recibidos</span>
+      <strong class="kpi-value kpi-value-success">{{ resumenProduccion().recibidos }}</strong>
+      <small class="kpi-hint">Ya registrados en inventario</small>
+    </article>
+  </section>
+
   <section class="dna-columns">
     <div class="dna-col-stack">
       <article class="dna-card">
-        <h2>Lotes · Taller Rosita</h2>
+        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;">
+          <h2>Lotes · Taller Rosita</h2>
+          <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+            @for (est of filtrosEstado; track est) {
+              <button
+                type="button"
+                class="dna-btn dna-btn-sm"
+                [class.dna-btn-primary]="filtroEstado() === est"
+                [class.dna-btn-secondary]="filtroEstado() !== est"
+                (click)="filtroEstado.set(est)">
+                {{ est }}
+              </button>
+            }
+          </div>
+        </div>
 
         <div class="dna-table-wrap">
           <table>
@@ -28,7 +60,7 @@
               </tr>
             </thead>
             <tbody>
-              @for (lote of store.lotes(); track lote.codigo) {
+              @for (lote of lotesFiltrados(); track lote.codigo) {
                 <tr>
                   <td><strong>{{ lote.codigo }} · {{ lote.producto }}</strong></td>
                   <td>{{ lote.piezas }}</td>
@@ -96,15 +128,17 @@
           El lote inicia en Corte. Las piezas ingresan al inventario al registrar su recepción.
         </p>
 
-        <button type="button" class="dna-btn dna-btn-primary dna-btn-full" (click)="crearLote()">
-          Crear lote
-        </button>
+        <div class="dna-form-actions">
+          <button type="button" class="dna-btn dna-btn-primary" (click)="crearLote()">
+            Crear lote
+          </button>
+        </div>
       </article>
     </div>
 
     <aside class="dna-col-stack">
       <article class="dna-card">
-        <h2>Actualizar estado · {{ loteSeleccionado().codigo }}</h2>
+        <h2>Actualizar estado · {{ loteSeleccionado()?.codigo || '—' }}</h2>
 
         <div class="dna-field">
           <label for="up-lote">Lote</label>
@@ -139,7 +173,7 @@
       </article>
 
       <article class="dna-card">
-        <h2>Recepción del lote {{ loteSeleccionado().codigo }}</h2>
+        <h2>Recepción del lote {{ loteSeleccionado()?.codigo || '—' }}</h2>
 
         <div class="dna-field">
           <label for="rec-cant">Cantidad recibida</label>

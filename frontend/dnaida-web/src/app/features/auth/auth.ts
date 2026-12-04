@@ -1,13 +1,14 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { LucideEye, LucideEyeOff } from '@lucide/angular';
 import { AuthService } from '../../core/services/auth.service';
 import { DnaidaStoreService } from '../../core/services/dnaida-store.service';
 
 @Component({
   selector: 'app-auth',
   standalone: true,
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink, LucideEye, LucideEyeOff],
   templateUrl: './auth.html',
   styleUrl: './auth.scss'
 })
@@ -18,6 +19,7 @@ export class Auth {
 
   usuario = signal('');
   contrasena = signal('');
+  mostrarContrasena = signal(false);
   cargando = signal(false);
   errorMensaje = signal('');
 

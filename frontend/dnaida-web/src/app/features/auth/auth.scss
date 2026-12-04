@@ -13,71 +13,85 @@
 }
 
 .login-brand {
-  background: var(--color-primary-light);
-  padding: 48px;
+  background: linear-gradient(155deg, #fce4ec 0%, #fff1f6 55%, #f9d6e4 100%);
+  padding: 56px 52px;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 32px;
+  justify-content: center;
+  align-items: center;
+  gap: 36px;
+  position: relative;
 }
 
 .brand-content {
   display: flex;
   flex-direction: column;
-  gap: 36px;
+  gap: 32px;
+  width: 100%;
+  max-width: 620px;
 }
 
 .brand-header {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
 
   h1 {
-    font-size: 38px;
-    line-height: 1.15;
+    font-size: 48px;
+    line-height: 1.12;
+    letter-spacing: -0.6px;
   }
 }
 
 .brand-name {
-  font-size: 28px;
+  font-size: 36px;
   font-weight: 800;
-  color: var(--color-text);
+  color: var(--color-vino);
 }
 
 .brand-subtitle {
-  font-size: 15px;
+  font-size: 16.5px;
   color: var(--color-text-secondary);
 }
 
 .benefits-list {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 16px;
 }
 
 .benefit-card {
   display: flex;
-  align-items: flex-start;
-  gap: 16px;
-  padding: 20px 24px;
-  background: var(--color-surface);
+  align-items: center;
+  gap: 18px;
+  padding: 22px 24px;
+  background: rgba(255, 255, 255, 0.92);
   border: 1px solid var(--color-border);
   border-radius: 16px;
+  box-shadow: 0 4px 14px rgba(138, 46, 85, 0.05);
 
   .benefit-number {
-    font-size: 15px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: var(--color-primary-light);
+    font-size: 14px;
     font-weight: 800;
     color: var(--color-vino);
+    flex-shrink: 0;
   }
 
   strong {
     display: block;
-    font-size: 15px;
-    margin-bottom: 2px;
+    font-size: 16.5px;
+    margin-bottom: 3px;
   }
 
   p {
-    font-size: 13px;
+    font-size: 14.5px;
     color: var(--color-text-secondary);
   }
 }
@@ -86,15 +100,63 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 32px;
+  padding: 40px;
 }
 
 .login-card {
   width: 100%;
-  max-width: 440px;
+  max-width: 560px;
+  padding: 48px 44px;
+  gap: 22px;
+  box-shadow: 0 14px 40px rgba(138, 46, 85, 0.1);
 
   h2 {
-    font-size: 30px;
+    font-size: 38px;
+  }
+
+  .dna-field input {
+    min-height: 54px;
+    font-size: 16px;
+    padding: 13px 16px;
+  }
+
+  .password-input-wrap input {
+    padding-right: 52px;
+  }
+
+  .dna-btn-primary {
+    height: 54px;
+    font-size: 17px;
+  }
+}
+
+.password-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+
+  input {
+    padding-right: 44px;
+  }
+}
+
+.password-toggle-btn {
+  position: absolute;
+  right: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-text-secondary);
+  transition: background var(--transition), color var(--transition);
+
+  &:hover {
+    background: var(--color-primary-light);
+    color: var(--color-vino);
   }
 }
 

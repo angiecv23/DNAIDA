@@ -101,14 +101,14 @@ img { max-width: 100%; display: block; }
 
 table { width: 100%; border-collapse: collapse; }
 th, td {
-  padding: 12px 16px;
+  padding: 14px 18px;
   text-align: left;
   border-bottom: 1px solid var(--color-soft-bg);
-  font-size: 14px;
+  font-size: 15px;
 }
 th {
   color: var(--color-text-secondary);
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 800;
   letter-spacing: 0.9px;
   border-bottom-color: var(--color-border);
@@ -124,7 +124,7 @@ th {
 
 .dna-overline {
   color: var(--color-vino);
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 800;
   letter-spacing: 0.96px;
   text-transform: uppercase;
@@ -133,18 +133,18 @@ th {
 
 .dna-muted {
   color: var(--color-text-secondary);
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .dna-card {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-medium);
-  padding: 24px;
+  padding: 26px;
   box-shadow: var(--shadow-card);
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 18px;
   min-width: 0;
 }
 
@@ -181,7 +181,7 @@ th {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-medium);
-  padding: 22px;
+  padding: 24px 26px;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -190,11 +190,11 @@ th {
 
   .kpi-label {
     color: var(--color-text-secondary);
-    font-size: 14px;
+    font-size: 15px;
   }
   .kpi-value {
     color: var(--color-text);
-    font-size: 28px;
+    font-size: 32px;
     font-weight: 800;
     line-height: 1.2;
   }
@@ -202,13 +202,13 @@ th {
   .kpi-value-success { color: var(--color-success); }
   .kpi-hint {
     color: var(--color-text-secondary);
-    font-size: 13px;
+    font-size: 14px;
   }
 }
 
 .dna-columns {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr);
+  grid-template-columns: minmax(0, 1.75fr) minmax(290px, 1fr);
   gap: 24px;
   align-items: start;
 }
@@ -242,19 +242,19 @@ th {
   min-width: 0;
 
   label {
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 700;
     color: var(--color-text-secondary);
   }
 
   input, select, textarea {
     width: 100%;
-    min-height: 44px;
-    padding: 10px 12px;
+    min-height: 48px;
+    padding: 11px 14px;
     background: var(--color-surface);
     border: 1.5px solid var(--color-border-input);
     border-radius: var(--radius-small);
-    font-size: 14px;
+    font-size: 15px;
     outline: none;
     transition: border-color var(--transition);
 
@@ -264,7 +264,7 @@ th {
   }
 
   textarea {
-    min-height: 88px;
+    min-height: 96px;
     resize: vertical;
   }
 }
@@ -274,10 +274,10 @@ th {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  height: 44px;
-  padding: 0 18px;
+  height: 46px;
+  padding: 0 20px;
   border-radius: var(--radius-small);
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 700;
   border: 1.5px solid transparent;
   transition: background var(--transition), border-color var(--transition), transform 0.1s ease;
@@ -291,12 +291,36 @@ th {
 }
 
 .dna-btn-primary {
-  background: var(--color-primary);
-  color: var(--color-text);
+  background: #c83e72;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(200, 62, 114, 0.24);
 
   &:hover:not(:disabled) {
-    background: var(--color-primary-hover);
+    background: #ad2f5f;
+    transform: translateY(-1px);
   }
+}
+
+.dna-btn:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--color-vino);
+  outline-offset: 2px;
+}
+
+@keyframes dnaShimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.dna-skeleton {
+  display: block;
+  border-radius: 8px;
+  background: linear-gradient(90deg, #fce4ec 25%, #fff0f5 50%, #fce4ec 75%);
+  background-size: 200% 100%;
+  animation: dnaShimmer 1.4s infinite ease-in-out;
 }
 
 .dna-btn-secondary {
@@ -320,13 +344,26 @@ th {
 }
 
 .dna-btn-sm {
-  height: 36px;
-  padding: 0 12px;
-  font-size: 13px;
+  height: 38px;
+  padding: 0 14px;
+  font-size: 13.5px;
 }
 
 .dna-btn-full {
   width: 100%;
+}
+
+.dna-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+
+  .dna-btn {
+    min-width: 210px;
+  }
 }
 
 .dna-pill {
@@ -370,7 +407,7 @@ th {
   justify-content: space-between;
   align-items: center;
   gap: 12px;
-  font-size: 14px;
+  font-size: 15px;
 }
 
 .dna-text-link {
@@ -430,7 +467,7 @@ body:has(.sidebar.collapsed) app-sidebar {
   overflow: hidden;
 }
 
-@media (max-width: 1100px) {
+@media (max-width: 1180px) {
   .dna-kpi-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .dna-columns, .dna-columns-equal { grid-template-columns: 1fr; }
 }
@@ -448,4 +485,38 @@ body:has(.sidebar.collapsed) app-sidebar {
 
 @media (max-width: 720px) {
   .dna-kpi-grid-3, .dna-kpi-grid-4 { grid-template-columns: 1fr; }
+  .dna-form-actions .dna-btn { width: 100%; }
+}
+
+/* Impresión limpia: solo imprime el comprobante, sin sidebar ni menús */
+@media print {
+  html,
+  body,
+  app-root,
+  .main-layout,
+  .main-content,
+  .page-content {
+    height: auto !important;
+    overflow: visible !important;
+    display: block !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: #ffffff !important;
+  }
+
+  app-sidebar,
+  app-topbar,
+  app-toast-container,
+  .no-print {
+    display: none !important;
+  }
+
+  .dna-columns {
+    display: block !important;
+  }
+
+  .dna-card {
+    box-shadow: none !important;
+    border: 1px solid #d9c5cd !important;
+  }
 }

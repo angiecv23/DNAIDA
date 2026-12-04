@@ -1,10 +1,11 @@
 import { HttpClient } from '@angular/common/http';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { catchError, of } from 'rxjs';
 import { PageHeader } from '../../shared/components/page-header/page-header';
 import { DnaidaStoreService } from '../../core/services/dnaida-store.service';
+import { SugerenciaIA } from '../../core/models/dnaida.models';
 
 @Component({
   selector: 'app-asistente-ia',
@@ -30,10 +31,36 @@ export class AsistenteIa implements OnInit {
 
   readonly ejemplos = [
     '¿Cuál es el stock actual de los productos?',
+    '¿Qué productos tienen stock bajo?',
     '¿Qué proveedores e insumos tenemos registrados?',
-    'Dame un reporte resumen de ventas',
-    '¿Cuánto cuesta el dólar en Marte?'
+    'Dame un reporte resumen de ventas'
   ];
+
+  readonly sugerenciasStock = computed<SugerenciaIA[]>(() => {
+    const costosMap = new Map(this.store.costosPrecios().map(c => [c.codigo, c]));
+    return this.store.productosBajoStock().map(p => {
+      const sugerenciaPiezas = Math.max(12, (p.stockMinimo - p.stock + 10));
+      const c = costosMap.get(p.codigo);
+      const costoUnit = c ? c.tela + c.hilo + c.taller + c.otros : p.precioUnidad * 0.55;
+      return {
+        id: `SUG-${p.codigo}`,
+        productoCodigo: p.codigo,
+        titulo: `Reponer ${p.nombre} (${p.tallaPorDefecto} · ${p.colorPorDefecto})`,
+        stockActual: p.stock,
+        sugerenciaPiezas,
+        materialEstimado: 'Tela jersey + taller estimado',
+        costoEstimado: costoUnit * sugerenciaPiezas
+      };
+    });
+  });
+
+  readonly motorEtiqueta = computed(() => {
+    const m = this.motorActivo();
+    if (!m) return '';
+    if (m.includes('ReglasLocales')) return 'Base de datos local';
+    if (m.includes('Gemini')) return 'Gemini IA · PostgreSQL';
+    return m;
+  });
 
   ngOnInit(): void {
     this.cargarMensajesWhatsApp();

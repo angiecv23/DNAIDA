@@ -21,7 +21,9 @@ export class Abastecimiento implements OnInit {
   modalidad = signal<'Por mayor' | 'Por menor'>('Por mayor');
   color = signal('Rosa bebé');
   cantidad = signal(50);
-  unidad = signal('m');
+  readonly unidad = computed(() =>
+    this.material().toLowerCase().includes('hilo') ? 'conos' : 'm'
+  );
   precioUnitario = signal(18.0);
   proveedorSeleccionado = signal('Textiles Sol');
   mensajeCompra = signal('');
@@ -33,13 +35,40 @@ export class Abastecimiento implements OnInit {
 
   readonly ultimaCompra = computed(() => this.store.compras()[0]);
 
-  readonly cotizacionesCalculadas = computed(() => {
-    const cant = Number(this.cantidad()) || 50;
-    return this.store.cotizaciones().map(c => ({
-      ...c,
-      cantidad: cant,
-      total: c.precioUnitario * cant
-    }));
+  readonly cotizacionesCalculadas = computed<CotizacionProveedor[]>(() => {
+    const cant = Math.max(1, Number(this.cantidad()) || 50);
+    const matLower = this.material().toLowerCase();
+    const esHilo = matLower.includes('hilo');
+    const unidadLabel = this.unidad();
+
+    const activos = this.store.proveedores().filter(p => p.activo);
+    const filtrados = activos.filter(p => {
+      const pMat = (p.material || '').toLowerCase();
+      return esHilo ? pMat.includes('hilo') : !pMat.includes('hilo');
+    });
+    const base = filtrados.length ? filtrados : activos;
+
+    const lista = base
+      .map(p => {
+        const matchPrecio = (p.precioReferencia || '').match(/(\d+(?:\.\d+)?)/);
+        const precioUnit = matchPrecio ? Number(matchPrecio[1]) : Number(this.precioUnitario()) || 18;
+        return {
+          id: p.id,
+          proveedor: p.nombre,
+          material: p.material || this.material(),
+          precioUnitario: precioUnit,
+          cantidad: cant,
+          unidad: unidadLabel,
+          total: precioUnit * cant,
+          masBarato: false
+        };
+      })
+      .sort((a, b) => a.total - b.total);
+
+    if (lista.length) {
+      lista[0].masBarato = true;
+    }
+    return lista;
   });
 
   ngOnInit(): void {

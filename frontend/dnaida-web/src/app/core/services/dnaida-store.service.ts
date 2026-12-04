@@ -412,6 +412,7 @@ export class DnaidaStoreService {
 
       if (Array.isArray(res.pedidosProvincia)) {
         const pvMap: Record<string, number> = {};
+        const compradoPorCliente = new Map<string, number>();
         this.pedidosProvincia.set(
           res.pedidosProvincia.map(p => {
             const idStr = `PV-${String(p.venta_id).padStart(4, '0')}`;
@@ -421,15 +422,17 @@ export class DnaidaStoreService {
             const venta = ventasById.get(p.venta_id);
             const primerDet = (venta?.detalles ?? [])[0];
             const prod = primerDet ? prodById.get(primerDet.producto_id) : null;
-            const piezasTotal = (venta?.detalles ?? []).reduce((s: number, d: any) => s + (d.cantidad_piezas || 0), 0);
+            const piezasTotal = (venta?.detalles ?? []).reduce((s, d) => s + (d.cantidad_piezas || 0), 0);
             const total = Number(venta?.total ?? 0);
             const estado = this.mapEstadoPedidoDesdeApi(p.estado_envio);
             const fechaBase = venta?.fecha_venta
               ? new Date(venta.fecha_venta).toLocaleDateString('es-PE')
               : this.fechaHoyCorta();
+            const cliIdStr = `CL-${p.cliente_id}`;
+            compradoPorCliente.set(cliIdStr, (compradoPorCliente.get(cliIdStr) ?? 0) + total);
             return {
               id: idStr,
-              clienteId: `CL-${p.cliente_id}`,
+              clienteId: cliIdStr,
               clienteNombre: cli ? `${cli.nombre}${cli.apellido ? ' ' + cli.apellido : ''}`.trim() : `Cliente #${p.cliente_id}`,
               clienteTelefono: cli?.telefono || '',
               negocio: cli?.nombre_negocio || '',
@@ -454,6 +457,12 @@ export class DnaidaStoreService {
           })
         );
         this.pedidoVentaIdMap.set(pvMap);
+        this.clientes.update(list =>
+          list.map(c => ({
+            ...c,
+            comprado: compradoPorCliente.get(c.id) ?? c.comprado
+          }))
+        );
       }
 
       if (Array.isArray(res.lotes)) {

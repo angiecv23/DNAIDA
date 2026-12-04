@@ -17,6 +17,10 @@ export class Produccion implements OnInit {
   readonly store = inject(DnaidaStoreService);
   private route = inject(ActivatedRoute);
 
+  // Filtro de estado
+  filtroEstado = signal<'Todos' | EstadoLote>('Todos');
+  readonly filtrosEstado: ('Todos' | EstadoLote)[] = ['Todos', 'Corte', 'En confección', 'Acabado', 'Recibido'];
+
   // Nuevo lote
   nuevoProductoCodigo = signal('PL-003');
   nuevasPiezas = signal(24);
@@ -26,12 +30,30 @@ export class Produccion implements OnInit {
   // Actualizar estado & Recepción
   loteSeleccionadoCodigo = signal('L-033');
   estadoNuevo = signal<EstadoLote>('Acabado');
-  fechaActualizacion = signal('20/11/2026');
+  fechaActualizacion = signal(new Date().toLocaleDateString('es-PE'));
 
   cantidadRecibida = signal(24);
   prendasObservadas = signal(0);
-  fechaRecepcion = signal('20/11/2026');
+  fechaRecepcion = signal(new Date().toLocaleDateString('es-PE'));
   mensaje = signal('');
+
+  readonly lotesFiltrados = computed(() => {
+    const f = this.filtroEstado();
+    const todos = this.store.lotes();
+    return f === 'Todos' ? todos : todos.filter(l => l.estado === f);
+  });
+
+  readonly resumenProduccion = computed(() => {
+    const todos = this.store.lotes();
+    const enProceso = todos.filter(l => l.estado !== 'Recibido');
+    const recibidos = todos.filter(l => l.estado === 'Recibido');
+    const piezasEnTaller = enProceso.reduce((sum, l) => sum + l.piezas, 0);
+    return {
+      enProceso: enProceso.length,
+      piezasEnTaller,
+      recibidos: recibidos.length
+    };
+  });
 
   readonly loteSeleccionado = computed(() =>
     this.store.lotes().find(l => l.codigo === this.loteSeleccionadoCodigo()) ?? this.store.lotes()[0]
@@ -72,7 +94,7 @@ export class Produccion implements OnInit {
       productoCodigo: prod.codigo,
       piezas,
       estado: 'Corte',
-      entregaPrevista: this.nuevaEntrega() || '25/11',
+      entregaPrevista: this.nuevaEntrega() || new Date().toLocaleDateString('es-PE'),
       taller: this.nuevoTaller(),
       responsable: 'Carmen'
     });

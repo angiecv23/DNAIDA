@@ -16,7 +16,7 @@
         </p>
       </div>
 
-      @for (sug of store.sugerenciasIA(); track sug.id) {
+      @for (sug of sugerenciasStock(); track sug.id) {
         <div class="suggestion-card">
           <div class="suggestion-info">
             <strong>{{ sug.titulo }}</strong>
@@ -59,9 +59,11 @@
         <label for="wa-mat">Material o insumo a cotizar</label>
         <input id="wa-mat" type="text" [ngModel]="materialWa()" (ngModelChange)="materialWa.set($event)" />
       </div>
-      <button type="button" class="dna-btn dna-btn-secondary dna-btn-full" (click)="consultarProveedorWhatsApp()">
-        Enviar consulta WhatsApp
-      </button>
+      <div class="dna-form-actions">
+        <button type="button" class="dna-btn dna-btn-secondary" (click)="consultarProveedorWhatsApp()">
+          Enviar consulta WhatsApp
+        </button>
+      </div>
       @if (estadoWa()) {
         <p class="dna-muted" style="margin-top: 8px; font-size: 12px;">{{ estadoWa() }}</p>
       }
@@ -96,7 +98,7 @@
 
       @if (respuesta()) {
         <div class="ai-greeting">
-          <strong>Respuesta @if (motorActivo()) { <small class="dna-muted">({{ motorActivo() }})</small> }</strong>
+          <strong>Respuesta @if (motorEtiqueta()) { <small class="dna-muted">· {{ motorEtiqueta() }}</small> }</strong>
           <p style="white-space: pre-line;">{{ respuesta() }}</p>
         </div>
       }

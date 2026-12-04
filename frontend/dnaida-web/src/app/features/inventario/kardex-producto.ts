@@ -76,7 +76,7 @@ import { MovimientoKardex } from '../../core/models/dnaida.models';
         </div>
 
         <p class="dna-muted">
-          El saldo se calcula después de cada movimiento. Cambio: ingreso de la prenda devuelta. · Datos de ejemplo · Más reciente primero
+          El saldo se calcula después de cada movimiento. Cambio: ingreso de la prenda devuelta. · Más reciente primero
         </p>
       </article>
     </div>

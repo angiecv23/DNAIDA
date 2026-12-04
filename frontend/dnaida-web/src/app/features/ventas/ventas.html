@@ -1,7 +1,7 @@
 <div class="dna-page">
   <div>
     <p class="dna-overline">VENTAS / NUEVA VENTA</p>
-    <app-page-header 
+    <app-page-header
       title="Cada prenda, al precio correcto."
       description="Venta en el momento: el cliente paga y se lleva las prendas."
       [showDivider]="false">
@@ -15,7 +15,7 @@
     <div class="dna-col-stack">
       <!-- 1. BUSCA Y AGREGA PRENDAS -->
       <article class="dna-card">
-            <h2>1. Busca y agrega prendas</h2>
+        <h2>1. Busca y agrega prendas</h2>
 
         <div class="dna-form-row">
           <div class="dna-field">
@@ -24,43 +24,51 @@
               id="venta-buscar"
               type="text"
               [ngModel]="busqueda()"
-              (ngModelChange)="busqueda.set($event)"
+              (ngModelChange)="onBusquedaChange($event)"
               placeholder="Body de algodón · BD-001"
             />
-                    </div>
+          </div>
           <div class="dna-field">
             <label for="venta-producto">Producto</label>
             <select
               id="venta-producto"
-              [ngModel]="productoActual().codigo"
+              [ngModel]="productoActual()?.codigo || ''"
               (ngModelChange)="seleccionarProducto($event)">
               @for (prod of productosFiltrados(); track prod.codigo) {
                 <option [value]="prod.codigo">
                   {{ prod.nombre }} · {{ prod.codigo }} ({{ prod.stock }} uds.)
                 </option>
+              } @empty {
+                <option value="">Sin coincidencias</option>
               }
             </select>
           </div>
-                    </div>
-                    
+        </div>
+
         <div class="dna-form-row">
           <div class="dna-field">
             <label for="venta-talla">Talla</label>
-            <select id="venta-talla" [ngModel]="tallaSeleccionada()" (ngModelChange)="tallaSeleccionada.set($event)">
-              @for (t of productoActual().tallas; track t) {
+            <select
+              id="venta-talla"
+              [ngModel]="tallaActiva()"
+              (ngModelChange)="tallaSeleccionada.set($event)">
+              @for (t of productoActual()?.tallas ?? []; track t) {
                 <option [value]="t">{{ t }}</option>
               }
             </select>
-                    </div>
+          </div>
 
           <div class="dna-field">
             <label for="venta-color">Color</label>
-            <select id="venta-color" [ngModel]="colorSeleccionado()" (ngModelChange)="colorSeleccionado.set($event)">
-              @for (c of productoActual().colores; track c) {
+            <select
+              id="venta-color"
+              [ngModel]="colorActivo()"
+              (ngModelChange)="colorSeleccionado.set($event)">
+              @for (c of productoActual()?.colores ?? []; track c) {
                 <option [value]="c">{{ c }}</option>
               }
             </select>
-                </div>
+          </div>
 
           <div class="dna-field">
             <label for="venta-cantidad">Cantidad</label>
@@ -68,43 +76,57 @@
               id="venta-cantidad"
               type="number"
               min="1"
+              [max]="productoActual()?.stock || 999"
               [ngModel]="cantidadAgregar()"
-              (ngModelChange)="cantidadAgregar.set($event)"
+              (ngModelChange)="cantidadAgregar.set(+$event)"
             />
           </div>
-                </div>
+        </div>
 
         @if (errorMensaje()) {
           <div class="dna-feedback dna-feedback-error">{{ errorMensaje() }}</div>
         }
 
-        <button type="button" class="dna-btn dna-btn-primary dna-btn-full" (click)="agregarProducto()">
-                + Agregar a la venta
-        </button>
-        </article>
-                
+        <div class="dna-form-actions">
+          <button
+            type="button"
+            class="dna-btn dna-btn-primary"
+            [disabled]="!productoActual() || (productoActual()?.stock ?? 0) <= 0"
+            (click)="agregarProducto()">
+            + Agregar a la venta
+          </button>
+        </div>
+      </article>
+
       <!-- PRECIO AUTOMÁTICO POR CANTIDAD TOTAL -->
       <article class="dna-card">
         <h3>Precio automático por cantidad total</h3>
         <div class="tiers-grid">
           <div class="tier-box" [class.active]="nivelInfo().nivel === 'Unidad'">
             <strong>Unidad</strong>
-            <span>1 a 2 piezas → Precio 1</span>
+            <span>1 a 2 piezas · S/ {{ (productoActual()?.precioUnidad ?? 0).toFixed(2) }}</span>
           </div>
           <div class="tier-box" [class.active]="nivelInfo().nivel === 'Por mayor'">
             <strong>Por mayor</strong>
-            <span>3 a 11 piezas → Precio 3</span>
+            <span>3 a 11 piezas · S/ {{ (productoActual()?.precioMayor ?? 0).toFixed(2) }}</span>
           </div>
           <div class="tier-box" [class.active]="nivelInfo().nivel === 'Docena'">
             <strong>Docena</strong>
-            <span>12 piezas o más → Precio 2</span>
-                </div>
-            </div>
+            <span>12+ piezas · S/ {{ (productoActual()?.precioDocena ?? 0).toFixed(2) }}</span>
+          </div>
+        </div>
       </article>
 
       <!-- 2. PRODUCTOS AGREGADOS -->
       <article class="dna-card">
-        <h2>2. Productos agregados · {{ totalPiezas() }} piezas</h2>
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+          <h2>2. Productos agregados · {{ totalPiezas() }} piezas</h2>
+          @if (carrito().length) {
+            <button type="button" class="dna-btn dna-btn-secondary dna-btn-sm" (click)="vaciarCarrito()">
+              Vaciar
+            </button>
+          }
+        </div>
 
         <div class="dna-table-wrap">
           <table>
@@ -112,7 +134,8 @@
               <tr>
                 <th>PRODUCTO</th>
                 <th>TALLA / COLOR</th>
-                <th>CANT. × P. UNIT.</th>
+                <th>CANTIDAD</th>
+                <th>P. UNIT.</th>
                 <th>SUBTOTAL</th>
                 <th></th>
               </tr>
@@ -122,8 +145,27 @@
                 <tr>
                   <td><strong>{{ item.nombre }}</strong></td>
                   <td>{{ item.talla }} · {{ item.color }}</td>
-                  <td>{{ item.cantidad }} × S/ {{ item.precioUnitario.toFixed(2) }}</td>
-                  <td>S/ {{ item.subtotal.toFixed(2) }}</td>
+                  <td>
+                    <div class="qty-stepper">
+                      <button
+                        type="button"
+                        class="qty-btn"
+                        aria-label="Restar 1"
+                        (click)="cambiarCantidadItem($index, -1)">
+                        −
+                      </button>
+                      <span class="qty-val">{{ item.cantidad }}</span>
+                      <button
+                        type="button"
+                        class="qty-btn"
+                        aria-label="Sumar 1"
+                        (click)="cambiarCantidadItem($index, 1)">
+                        +
+                      </button>
+                    </div>
+                  </td>
+                  <td>S/ {{ item.precioUnitario.toFixed(2) }}</td>
+                  <td><strong>S/ {{ item.subtotal.toFixed(2) }}</strong></td>
                   <td>
                     <button
                       type="button"
@@ -135,17 +177,17 @@
                 </tr>
               } @empty {
                 <tr>
-                  <td colspan="5" class="dna-muted">Todavía no hay prendas agregadas a esta venta.</td>
+                  <td colspan="6" class="dna-muted">Todavía no hay prendas agregadas a esta venta.</td>
                 </tr>
               }
             </tbody>
           </table>
-            </div>
+        </div>
 
         <p class="dna-muted">
-          Precios aplicados: {{ nivelInfo().nivel }} · Se actualizan automáticamente al cambiar cantidades.
+          Precios aplicados: {{ nivelInfo().nivel }} · Se recalculan automáticamente al cambiar cantidades.
         </p>
-        </article>
+      </article>
     </div>
 
     <!-- 3. COMPLETA LA VENTA -->
@@ -155,14 +197,14 @@
       <div class="dna-summary-box">
         <span class="dna-overline">{{ nivelInfo().etiqueta }}</span>
         <strong>{{ totalPiezas() }} piezas en esta venta</strong>
-                </div>
+      </div>
 
       <div class="sale-type-box">
         <strong>Venta en el momento</strong>
         <p class="dna-muted">
           Los envíos contra entrega a provincia se registran en Pedidos a provincia.
         </p>
-                </div>
+      </div>
 
       <div class="dna-field">
         <label>Método de pago</label>
@@ -183,16 +225,46 @@
             (click)="metodoPago.set('Yape')">
             Yape
           </button>
-                </div>
-            </div>
+        </div>
+      </div>
 
-      <p class="dna-muted">
-        @if (metodoPago() === 'Yape') {
-          Confirma el pago recibido en Yape antes de emitir la boleta.
-        } @else {
-          Verifica el monto recibido y entrega el vuelto exacto.
+      @if (metodoPago() === 'Efectivo' && totalPagar() > 0) {
+        <div class="dna-field">
+          <label for="venta-recibido">Paga con (S/)</label>
+          <input
+            id="venta-recibido"
+            type="number"
+            min="0"
+            step="0.5"
+            [ngModel]="montoRecibido()"
+            (ngModelChange)="montoRecibido.set($event === '' || $event === null ? null : +$event)"
+            placeholder="Ej. 50.00"
+          />
+          <div class="quick-cash">
+            <button type="button" class="dna-btn dna-btn-secondary dna-btn-sm" (click)="fijarMontoRecibido(totalPagar())">
+              Exacto
+            </button>
+            <button type="button" class="dna-btn dna-btn-secondary dna-btn-sm" (click)="fijarMontoRecibido(50)">
+              S/ 50
+            </button>
+            <button type="button" class="dna-btn dna-btn-secondary dna-btn-sm" (click)="fijarMontoRecibido(100)">
+              S/ 100
+            </button>
+          </div>
+        </div>
+        @if (efectivoInsuficiente()) {
+          <p class="dna-feedback dna-feedback-error">Monto recibido menor al total.</p>
+        } @else if ((montoRecibido() ?? 0) >= totalPagar()) {
+          <div class="dna-line">
+            <span>Vuelto a entregar</span>
+            <strong style="color: var(--color-success);">S/ {{ vuelto().toFixed(2) }}</strong>
+          </div>
         }
-      </p>
+      } @else if (metodoPago() === 'Yape') {
+        <p class="dna-muted">
+          Confirma el pago recibido en Yape antes de emitir la boleta.
+        </p>
+      }
 
       <div class="dna-line">
         <span>Productos</span>
@@ -206,13 +278,17 @@
       <div class="dna-summary-soft">
         <span class="dna-muted">Total a pagar</span>
         <strong class="total-amount">S/ {{ totalPagar().toFixed(2) }}</strong>
-            </div>
+      </div>
 
-      <button type="button" class="dna-btn dna-btn-primary dna-btn-full" (click)="cobrarYEmitir()">
+      <button
+        type="button"
+        class="dna-btn dna-btn-primary dna-btn-full"
+        [disabled]="totalPiezas() === 0 || efectivoInsuficiente()"
+        (click)="cobrarYEmitir()">
         Cobrar y emitir boleta
       </button>
 
       <p class="dna-muted">La boleta se genera al confirmar el cobro.</p>
     </aside>
-    </section>
+  </section>
 </div>

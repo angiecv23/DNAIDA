@@ -30,6 +30,7 @@
             @case ('tags') { <svg lucideTags [size]="20"></svg> }
             @case ('chart-no-axes-combined') { <svg lucideChartNoAxesCombined [size]="20"></svg> }
             @case ('settings') { <svg lucideSettings [size]="20"></svg> }
+            @case ('shield-check') { <svg lucideShieldCheck [size]="20"></svg> }
             @case ('sparkles') { <svg lucideSparkles [size]="20"></svg> }
           }
         </a>
@@ -57,27 +58,31 @@
     </div>
     <div class="brand-divider"></div>
     <nav class="sidebar-navigation">
-      @for (item of menuItems; track item.route) {
-        <a [routerLink]="item.route" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: false }" class="sidebar-link">
-          <span class="menu-icon">
-            @switch (item.icon) {
-              @case ('house') { <svg lucideHouse [size]="19"></svg> }
-              @case ('shopping-cart') { <svg lucideShoppingCart [size]="19"></svg> }
-              @case ('refresh-ccw') { <svg lucideRefreshCcw [size]="19"></svg> }
-              @case ('package') { <svg lucidePackage [size]="19"></svg> }
-              @case ('wallet') { <svg lucideWallet [size]="19"></svg> }
-              @case ('truck') { <svg lucideTruck [size]="19"></svg> }
-              @case ('users') { <svg lucideUsers [size]="19"></svg> }
-              @case ('shopping-bag') { <svg lucideShoppingBag [size]="19"></svg> }
-              @case ('building-2') { <svg lucideBuilding2 [size]="19"></svg> }
-              @case ('tags') { <svg lucideTags [size]="19"></svg> }
-              @case ('chart-no-axes-combined') { <svg lucideChartNoAxesCombined [size]="19"></svg> }
-              @case ('settings') { <svg lucideSettings [size]="19"></svg> }
-              @case ('sparkles') { <svg lucideSparkles [size]="19"></svg> }
-            }
-          </span>
-          <span>{{ item.label }}</span>
-        </a>
+      @for (section of menuSections; track section.titulo) {
+        <span class="sidebar-section-label">{{ section.titulo }}</span>
+        @for (item of itemsVisibles(section); track item.route) {
+          <a [routerLink]="item.route" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: false }" class="sidebar-link">
+            <span class="menu-icon">
+              @switch (item.icon) {
+                @case ('house') { <svg lucideHouse [size]="19"></svg> }
+                @case ('shopping-cart') { <svg lucideShoppingCart [size]="19"></svg> }
+                @case ('refresh-ccw') { <svg lucideRefreshCcw [size]="19"></svg> }
+                @case ('package') { <svg lucidePackage [size]="19"></svg> }
+                @case ('wallet') { <svg lucideWallet [size]="19"></svg> }
+                @case ('truck') { <svg lucideTruck [size]="19"></svg> }
+                @case ('users') { <svg lucideUsers [size]="19"></svg> }
+                @case ('shopping-bag') { <svg lucideShoppingBag [size]="19"></svg> }
+                @case ('building-2') { <svg lucideBuilding2 [size]="19"></svg> }
+                @case ('tags') { <svg lucideTags [size]="19"></svg> }
+                @case ('chart-no-axes-combined') { <svg lucideChartNoAxesCombined [size]="19"></svg> }
+                @case ('settings') { <svg lucideSettings [size]="19"></svg> }
+                @case ('shield-check') { <svg lucideShieldCheck [size]="19"></svg> }
+                @case ('sparkles') { <svg lucideSparkles [size]="19"></svg> }
+              }
+            </span>
+            <span>{{ item.label }}</span>
+          </a>
+        }
       }
     </nav>
     <div class="sidebar-bottom">

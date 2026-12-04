@@ -83,15 +83,19 @@
 
             <div class="dna-summary-soft">
               <span class="dna-muted">Puedes registrar el cambio hasta</span>
-              <strong style="font-size: 20px;">{{ fueraDePlazo() ? '08/11/2026 (Vencida)' : '23/11/2026' }}</strong>
+              <strong style="font-size: 20px;">
+                {{ fechaLimiteCambio() }}{{ fueraDePlazo() ? ' (Vencida)' : '' }}
+              </strong>
             </div>
 
             <p class="dna-muted">{{ boleta.piezas }} prendas registradas en la venta original.</p>
 
             @if (!fueraDePlazo()) {
-              <button type="button" class="dna-btn dna-btn-primary dna-btn-full" (click)="irAPaso2()">
-                Continuar con el cambio →
-              </button>
+              <div class="dna-form-actions">
+                <button type="button" class="dna-btn dna-btn-primary" (click)="irAPaso2()">
+                  Continuar con el cambio →
+                </button>
+              </div>
             }
           </article>
         }
@@ -306,5 +310,5 @@
     </section>
   }
 
-  <p class="dna-muted">Los importes y comprobantes mostrados son de ejemplo.</p>
+  <p class="dna-muted">Los cambios se registran directamente en el inventario y Kárdex de D’Naida.</p>
 </div>

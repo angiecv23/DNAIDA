@@ -47,15 +47,30 @@
 
       <div class="dna-field">
         <label for="login-pass">Contraseña</label>
-        <input
-          id="login-pass"
-          name="contrasena"
-          type="password"
-          [ngModel]="contrasena()"
-          (ngModelChange)="contrasena.set($event)"
-          placeholder="••••••••"
-          required
-        />
+        <div class="password-input-wrap">
+          <input
+            id="login-pass"
+            name="contrasena"
+            [type]="mostrarContrasena() ? 'text' : 'password'"
+            [ngModel]="contrasena()"
+            (ngModelChange)="contrasena.set($event)"
+            placeholder="Ingresa tu contraseña"
+            autocomplete="current-password"
+            required
+          />
+          <button
+            type="button"
+            class="password-toggle-btn"
+            (click)="mostrarContrasena.set(!mostrarContrasena())"
+            [attr.aria-label]="mostrarContrasena() ? 'Ocultar contraseña' : 'Ver contraseña'"
+            [title]="mostrarContrasena() ? 'Ocultar contraseña' : 'Ver contraseña'">
+            @if (mostrarContrasena()) {
+              <svg lucideEyeOff [size]="18"></svg>
+            } @else {
+              <svg lucideEye [size]="18"></svg>
+            }
+          </button>
+        </div>
       </div>
 
       @if (errorMensaje()) {
