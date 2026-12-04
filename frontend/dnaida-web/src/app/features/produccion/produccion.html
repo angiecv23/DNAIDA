@@ -68,7 +68,15 @@
                     <app-badge [variant]="badgeEstado(lote.estado)">{{ lote.estado }}</app-badge>
                   </td>
                   <td>{{ lote.entregaPrevista }}</td>
-                  <td style="display: flex; gap: 6px;">
+                  <td style="display: flex; flex-wrap: wrap; gap: 6px;">
+                    @if (lote.estado === 'Corte' || lote.estado === 'En confección') {
+                      <button
+                        type="button"
+                        class="dna-btn dna-btn-secondary dna-btn-sm"
+                        (click)="avanzarEstado(lote.codigo, lote.estado)">
+                        {{ lote.estado === 'Corte' ? '→ Confección' : '→ Acabado' }}
+                      </button>
+                    }
                     @if (lote.estado === 'En confección' || lote.estado === 'Acabado') {
                       <button
                         type="button"
@@ -80,6 +88,14 @@
                     <a [routerLink]="['/produccion/lote', lote.codigo]" class="dna-btn dna-btn-secondary dna-btn-sm">
                       Ver
                     </a>
+                    @if (lote.estado !== 'Recibido') {
+                      <button
+                        type="button"
+                        class="dna-btn dna-btn-danger dna-btn-sm"
+                        (click)="eliminarLote(lote.codigo)">
+                        Eliminar
+                      </button>
+                    }
                   </td>
                 </tr>
               }

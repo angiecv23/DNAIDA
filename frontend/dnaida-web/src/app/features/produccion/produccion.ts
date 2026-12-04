@@ -135,15 +135,39 @@ export class Produccion implements OnInit {
     this.toast.exito(msg);
   }
 
+  avanzarEstado(codigo: string, estadoActual: EstadoLote): void {
+    const siguiente: Record<EstadoLote, EstadoLote | null> = {
+      Corte: 'En confección',
+      'En confección': 'Acabado',
+      Acabado: null,
+      Recibido: null
+    };
+    const next = siguiente[estadoActual];
+    if (!next) return;
+    this.store.actualizarEstadoLote(codigo, next);
+    const msg = `Lote ${codigo} pasó a estado ${next}.`;
+    this.mensaje.set(msg);
+    this.toast.exito(msg);
+  }
+
+  eliminarLote(codigo: string): void {
+    this.store.eliminarLote(codigo);
+    const msg = `Lote ${codigo} eliminado correctamente.`;
+    this.mensaje.set(msg);
+    this.toast.info(msg);
+  }
+
   registrarRecepcion(): void {
     const lote = this.loteSeleccionado();
     if (!lote) return;
-    const buenas = Math.max(0, (Number(this.cantidadRecibida()) || 0) - (Number(this.prendasObservadas()) || 0));
+    const recibida = Number(this.cantidadRecibida()) || 0;
+    const observadas = Math.max(0, Number(this.prendasObservadas()) || 0);
+    const buenas = Math.max(0, recibida - observadas);
     if (buenas <= 0) {
       this.toast.aviso('La cantidad de piezas buenas recibidas debe ser mayor a 0.');
       return;
     }
-    this.store.recibirLote(lote.codigo, buenas, this.fechaRecepcion());
+    this.store.recibirLote(lote.codigo, recibida, this.fechaRecepcion(), observadas);
     const msg = `Recepción registrada para ${lote.codigo}: +${buenas} piezas ingresaron al inventario y Kárdex.`;
     this.mensaje.set(msg);
     this.toast.exito(msg);

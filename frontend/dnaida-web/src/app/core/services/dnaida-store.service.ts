@@ -965,9 +965,10 @@ export class DnaidaStoreService {
     this.http.put(`${this.apiUrl}/produccion/lotes/${codigo}/estado`, { estado }).pipe(catchError(() => of(null))).subscribe();
   }
 
-  recibirLote(codigo: string, cantidadBuena: number, fecha: string): void {
+  recibirLote(codigo: string, cantidadRecibida: number, fecha: string, prendasObservadas = 0): void {
     const lote = this.lotes().find(l => l.codigo === codigo);
     if (!lote) return;
+    const cantidadBuena = Math.max(0, cantidadRecibida - prendasObservadas);
     this.actualizarEstadoLote(codigo, 'Recibido');
     if (cantidadBuena > 0) {
       this.productos.update(prods =>
@@ -984,11 +985,29 @@ export class DnaidaStoreService {
     }
     this.http
       .post(`${this.apiUrl}/produccion/lotes/${codigo}/recepcion`, {
-        cantidad_recibida: cantidadBuena,
-        prendas_observadas: 0,
+        cantidad_recibida: cantidadRecibida,
+        prendas_observadas: prendasObservadas,
         usuario_id: this.usuarioIdActual()
       })
-      .pipe(catchError(() => of(null)))
+      .pipe(
+        catchError(err => {
+          this.reportarError(err?.error?.detail || 'No se pudo registrar la recepción del lote.');
+          return of(null);
+        })
+      )
+      .subscribe();
+  }
+
+  eliminarLote(codigo: string): void {
+    this.lotes.update(list => list.filter(l => l.codigo !== codigo));
+    this.http
+      .delete(`${this.apiUrl}/produccion/lotes/${codigo}`)
+      .pipe(
+        catchError(err => {
+          this.reportarError(err?.error?.detail || 'No se pudo eliminar el lote.');
+          return of(null);
+        })
+      )
       .subscribe();
   }
 
